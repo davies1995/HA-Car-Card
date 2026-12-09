@@ -1,0 +1,16 @@
+{
+  "plan": "src/vehicles/bmw-3-series-plan.js",
+  "vehicle": "src/vehicles/bmw-3-series.js",
+  "windows": {
+    "front-left": [[60, 409]],
+    "front-right": [[292, 405]],
+    "rear-left": [[60, 474], [60, 565]],
+    "rear-right": [[291, 474], [291, 565]]
+  },
+  "doors": {
+    "front": [304, 446],
+    "rear": [452, 608]
+  },
+  "boot": [[144, 738]],
+  "headlights": [[[88, 37]], [[262, 37]]]
+}

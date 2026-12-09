@@ -1,0 +1,17 @@
+{
+  "plan": "src/vehicles/tesla-model-3-plan.js",
+  "vehicle": "src/vehicles/tesla-model-3.js",
+  "windows": {
+    "front-left": [[78, 407]],
+    "front-right": [[328, 383]],
+    "rear-left": [[81, 465]],
+    "rear-right": [[324, 465]]
+  },
+  "doors": {
+    "front": [280, 440],
+    "rear": [446, 604]
+  },
+  "boot": [[139, 741]],
+  "headlight_points": "120,29 104,36 80,48 70,60 65,75 66,88 70,100 80,88 95,70 110,48",
+  "centre_x": 403
+}

@@ -132,8 +132,22 @@ Each vehicle is a data module in `src/vehicles/`, such as `vw-id3.js`. It gives 
    python3 scripts/plan-to-js.py my-car.png MY_CAR_PLAN > src/vehicles/my-car-plan.js
    ```
 
-3. Copy `src/vehicles/smart-forfour.js`, change the id, label, size, and polygons, and add it to `VEHICLES` in `src/vehicles/index.js`. The editor's picker and help text follow that list.
-4. Run `npm test`, which checks that every polygon is complete and on the drawing, then `npm run build`.
+3. Copy `src/vehicles/smart-forfour.js`, change the id, label, and size, and add it to `VEHICLES` in `src/vehicles/index.js`. The editor's picker and help text follow that list.
+4. Trace the highlight zones from the drawing. `scripts/trace-zones.py` finds the enclosed shapes, so each window, the boot, and the headlights follow the lines, and each door is the strip between the body edge and its window. It needs OpenCV (`pip install -r scripts/requirements.txt`).
+
+   ```bash
+   python3 scripts/trace-zones.py regions src/vehicles/my-car-plan.js regions.png
+   ```
+
+   `regions.png` numbers every enclosed shape, with a point inside each. Write a spec naming the shapes by those points, like `scripts/zones/bmw-3-series.json`, then check the zones over the drawing and write them into the vehicle module:
+
+   ```bash
+   python3 scripts/trace-zones.py zones scripts/zones/my-car.json --preview zones.png
+   python3 scripts/trace-zones.py zones scripts/zones/my-car.json --write
+   ```
+
+   The Tesla Model 3 and BMW 3 Series zones come from the specs in `scripts/zones/`. The VW ID.3 and smart forfour zones were placed by hand alongside their SVG drawings.
+5. Run `npm test`, which checks that every polygon is complete and on the drawing, then `npm run build`.
 
 The VW ID.3 and smart forfour plans are drawn in `art/vw-id3.svg` and `art/smart-forfour.svg`. After changing one, render it to a PNG at the SVG's own size with a transparent background and run step 2 again.
 
