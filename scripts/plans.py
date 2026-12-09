@@ -26,7 +26,9 @@ Spec
     "doors": {"front": [304, 446], "rear": [452, 608]},
     "boot": [[175, 734]],
     "headlights": [[[74, 45]]],
-    "charge_port": [35, 224]
+    "charge_port": [35, 224],
+    "wheels": [157, 611],
+    "bonnet": [[176, 162]]
   }
 
   - windows: points inside the glass of each side window. Several points join several pieces of glass,
@@ -38,6 +40,10 @@ Spec
   - headlights: points inside each lamp. Or "headlight_points": the left lamp's outline as "x,y x,y ...".
   - charge_port: the point the charge connector sits beside. Its side of the car and height are written
     into the vehicle module.
+  - wheels: optional, the rows of the front and rear axles, such as [150, 640]. Tyre pressures are shown
+    beside them.
+  - bonnet, sunroof: optional, points inside the bonnet (or frunk) lid and the opening roof glass. Leave
+    them out for a vehicle without one. With several points, the zone is one outline around them all.
   - Left only: right-hand windows and the right headlight may be left out. They are then the mirror image
     of the left, about "centre_x", which defaults to the middle of the drawing.
 
@@ -246,8 +252,9 @@ class Tracer:
     def mirror_points(self, points):
         return [[self.mirror_x(x), y] for x, y in points]
 
-    def shape(self, points, what):
-        """The shapes containing the given points, checked for likely mistakes."""
+    def shape(self, points, what, max_share=0.06):
+        """The shapes containing the given points, checked for likely mistakes. A shape covering more than
+        max_share of the drawing is probably the body rather than the part."""
         if not points:
             raise SpecError(f"{what}: no points given. Pick them from the regions image.")
         mask = np.zeros(self.labels.shape, bool)
@@ -266,7 +273,7 @@ class Tracer:
                 raise SpecError(f"{what}: {x},{y} is outside the car")
             piece = self.labels == label
             share = piece.sum() / piece.size
-            if share > 0.06:
+            if share > max_share:
                 self.warn(f"{what}: the shape at {x},{y} covers {share:.0%} of the drawing. Is it the body instead of the part?")
             mask |= piece
         return mask
@@ -332,15 +339,28 @@ class Tracer:
         if port is None:
             raise SpecError("charge_port is not filled in: give the point the charge connector sits beside.")
         zones["chargePort"] = self.charge_port(port)
+
+        for part in ("bonnet", "sunroof"):
+            points = spec.get(part)
+            if points:
+                zones[part] = outline(self.shape(points, part, max_share=0.2), hull=len(points) > 1)
+        wheels = spec.get("wheels")
+        if wheels:
+            if not (isinstance(wheels, list) and len(wheels) == 2):
+                raise SpecError("wheels: give the front and rear axle rows, such as [150, 640]")
+            zones["wheels"] = {"front": self.percent_down(wheels[0], "wheels"), "rear": self.percent_down(wheels[1], "wheels")}
         return zones
+
+    def percent_down(self, y, what):
+        view = vehicle_view_box(ROOT / self.spec["vehicle"]) or (0, 0, self.width, self.height)
+        share = (y - view[1]) / view[3] * 100
+        if not 0 <= share <= 100:
+            raise SpecError(f"{what}: row {y} is outside the drawing's viewBox")
+        return f"{round(share)}%"
 
     def charge_port(self, point):
         x, y = point
-        view = vehicle_view_box(ROOT / self.spec["vehicle"]) or (0, 0, self.width, self.height)
-        top = (y - view[1]) / view[3] * 100
-        if not 0 <= top <= 100:
-            raise SpecError(f"charge_port: {x},{y} is outside the drawing's viewBox")
-        return {"side": "left" if x < self.centre_x else "right", "top": f"{round(top)}%"}
+        return {"side": "left" if x < self.centre_x else "right", "top": self.percent_down(y, "charge_port")}
 
 
 # --- Vehicle modules --------------------------------------------------------------------------------
@@ -351,7 +371,11 @@ POLYGON_BLOCKS = {
     "headlights": r"  headlights: \[.*?\n  \],",
     "boot": r'  boot: "[^"]*",',
     "chargePort": r"  chargePort: \{[^}]*\},",
+    "wheels": r"  wheels: \{[^}]*\},",
+    "bonnet": r'  bonnet: "[^"]*",',
+    "sunroof": r'  sunroof: "[^"]*",',
 }
+OPTIONAL_BLOCKS = {"wheels", "bonnet", "sunroof"}
 
 
 def vehicle_view_box(path):
@@ -364,8 +388,10 @@ def render_block(key, value):
         return f"  {key}: {{\n" + "".join(f'    "{side}": "{value[side]}",\n' for side in SIDES) + "  },"
     if key == "headlights":
         return "  headlights: [\n" + "".join(f'    "{points}",\n' for points in value) + "  ],"
-    if key == "boot":
-        return f'  boot: "{value}",'
+    if key in ("boot", "bonnet", "sunroof"):
+        return f'  {key}: "{value}",'
+    if key == "wheels":
+        return f'  wheels: {{ front: "{value["front"]}", rear: "{value["rear"]}" }},'
     return f'  chargePort: {{ side: "{value["side"]}", top: "{value["top"]}" }},'
 
 
@@ -382,20 +408,30 @@ def read_vehicle(path):
             current[key] = dict(re.findall(r'"([a-z-]+)": "([^"]*)"', block))
         elif key == "headlights":
             current[key] = re.findall(r'"([^"]*)"', block)
-        elif key == "boot":
+        elif key in ("boot", "bonnet", "sunroof"):
             current[key] = re.search(r'"([^"]*)"', block).group(1)
         else:
-            current[key] = dict(re.findall(r'(side|top): "([^"]*)"', block))
+            current[key] = dict(re.findall(r'(side|top|front|rear): "([^"]*)"', block))
     return current
 
 
 def write_vehicle(path, zones):
     text = Path(path).read_text()
     for key, pattern in POLYGON_BLOCKS.items():
+        if key not in zones:
+            # A part the spec no longer gives, such as a sunroof, is removed.
+            text = re.sub(pattern + r"\n", "", text, count=1, flags=re.S)
+            continue
         replacement = render_block(key, zones[key])
         text, count = re.subn(pattern, lambda _: replacement, text, count=1, flags=re.S)
-        if count != 1:
+        if count == 1:
+            continue
+        if key not in OPTIONAL_BLOCKS:
             raise SpecError(f"{path}: could not find its {key}")
+        # A new optional part goes after the boot, at the end of the vehicle.
+        text, count = re.subn(POLYGON_BLOCKS["boot"], lambda m: m.group(0) + "\n" + replacement, text, count=1)
+        if count != 1:
+            raise SpecError(f"{path}: could not find its boot to add {key} after")
     Path(path).write_text(text)
 
 
@@ -415,6 +451,10 @@ def preview(tracer, zones, path, scale=2, margin=150):
     for index, points in enumerate(zones["headlights"]):
         entries.append((("left" if index == 0 else "right") + " headlight", "light", points))
     entries.append(("boot", "boot", zones["boot"]))
+    if "bonnet" in zones:
+        entries.append(("bonnet", "boot", zones["bonnet"]))
+    if "sunroof" in zones:
+        entries.append(("sunroof", "window", zones["sunroof"]))
 
     for _, kind, points in entries:
         polygon = (np.array(parse_points(points), np.float64) * scale).astype(np.int32)
@@ -444,6 +484,10 @@ def preview(tracer, zones, path, scale=2, margin=150):
         cv2.line(canvas, (anchor_x, y), (int(cx) + margin, int(cy)), (150, 150, 150), 1, cv2.LINE_AA)
         cv2.putText(canvas, label, (text_x, y + 4), font, 0.4, (40, 40, 40), 1, cv2.LINE_AA)
 
+    for axle in tracer.spec.get("wheels") or []:
+        y = int(axle * scale)
+        cv2.line(canvas, (margin - 30, y), (margin + width * scale + 30, y), (180, 120, 40), 1, cv2.LINE_AA)
+        cv2.putText(canvas, "axle", (margin + width * scale - 30, y - 4), font, 0.4, (180, 120, 40), 1, cv2.LINE_AA)
     port = tracer.spec.get("charge_port")
     if port:
         centre = (int(port[0] * scale) + margin, int(port[1] * scale))
@@ -538,7 +582,7 @@ def cmd_check(args):
         current = read_vehicle(ROOT / spec["vehicle"])
         differences = []
         for key in POLYGON_BLOCKS:
-            want, have = zones[key], current.get(key)
+            want, have = zones.get(key), current.get(key)
             if isinstance(want, dict) and isinstance(have, dict):
                 differences += [f"{key}.{part}" for part in want if want[part] != have.get(part)]
             elif want != have:
@@ -574,6 +618,7 @@ export const {const} = {{
   height: {height},
   viewBox: "0 0 {width} {height}",
   chargePort: {{ side: "right", top: "50%" }},
+  wheels: {{ front: "20%", rear: "80%" }},
   doors: {{
     "front-left": "0,0 1,0 0,1",
     "front-right": "0,0 1,0 0,1",
@@ -630,6 +675,7 @@ def cmd_new(args):
         "boot": None,
         "headlights": None,
         "charge_port": None,
+        "wheels": None,
     }
     spec_path.write_text(compact_json(spec))
     print(f"Wrote {spec_path.relative_to(ROOT)}")

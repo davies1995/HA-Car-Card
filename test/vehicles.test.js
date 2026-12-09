@@ -46,5 +46,10 @@ for (const vehicle of VEHICLES) {
     assert.equal(vehicle.headlights.length, 2);
     vehicle.headlights.forEach((points, index) => assertPolygon(points, vehicle, `headlight ${index + 1}`));
     assertPolygon(vehicle.boot, vehicle, "boot");
+    assert.match(vehicle.wheels.front, /^\d+(\.\d+)?%$/);
+    assert.match(vehicle.wheels.rear, /^\d+(\.\d+)?%$/);
+    assert.ok(parseFloat(vehicle.wheels.front) < parseFloat(vehicle.wheels.rear), "front wheels sit above the rear");
+    if (vehicle.bonnet) assertPolygon(vehicle.bonnet, vehicle, "bonnet");
+    if (vehicle.sunroof) assertPolygon(vehicle.sunroof, vehicle, "sunroof");
   });
 }

@@ -22,6 +22,19 @@ Choose the plan in the card settings. The Model 3 charge port is on the left rea
 - Vehicle type: ICE shows fuel tank level, EV shows battery and charging, Hybrid shows both
 - Battery or fuel percentage with a level bar
 - Mileage and range, each with its own source unit, converted into the display unit you choose
+- Error codes: a warning triangle at the top of the card, with the code and its description underneath
+- Bonnet or frunk, sunroof, and charge flap
+- Tyre pressures beside each wheel on the plan, red when below a minimum you set
+- Charging details under the battery: power, time to full or finish time, and the charge limit marked on the bar
+- Tap and hold actions on the padlock (such as hold to lock, with confirmation) and a climate button
+- Home or away, and service and MOT reminders that turn amber when due soon and red when overdue
+- "Updated 5 minutes ago", in amber once the data is older than you allow; unavailable zones turn grey
+- Lines follow your theme's text colour, so the plan shows on dark themes
+- Your Home Assistant language (English, German, French, Dutch, Spanish) and number format
+- UK rear, UK front, EU, or plain number plates
+- Sizes itself in the sections dashboard
+
+Every entity is optional. The card shows whatever you configure and leaves out the rest. An entity that is unavailable, or that has been removed, shows as unavailable or not found rather than breaking the card.
 
 ## Installation
 
@@ -43,7 +56,7 @@ HACS downloads `car-info-card.js` from the latest GitHub release. Publishing a r
 
 ## Usage
 
-Add **Car Info Card** from the card picker. Choose ICE, EV, or Hybrid under Vehicle type. ICE shows the fuel tank and hides charging. EV shows the battery and charging. Hybrid shows both. Line colour and background colour are under Vehicle. The other sections are Doors, Windows, Boot, Headlights, Lock, and Mileage and range.
+Add **Car Info Card** from the card picker. Choose ICE, EV, or Hybrid under Vehicle type. ICE shows the fuel tank and hides charging. EV shows the battery and charging. Hybrid shows both. Line colour and background colour are under Vehicle. The other sections are Warnings and error codes, Doors, Windows, Boot, bonnet, and sunroof, Headlights, Tyres, Charging, Lock, Climate, Fuel or Battery, Mileage and range, Location and reminders, and Last update. The editor's labels are in English; the card itself follows your Home Assistant language.
 
 ```yaml
 type: custom:car-info-card
@@ -74,6 +87,39 @@ range_unit: km
 display_unit: mi
 ```
 
+The newer options, all optional:
+
+```yaml
+error_entity: sensor.my_car_fault_code
+error_description_entity: sensor.my_car_fault_description
+bonnet_entity: binary_sensor.my_car_bonnet
+sunroof_entity: cover.my_car_sunroof
+charge_flap_entity: binary_sensor.my_car_charge_flap
+charge_power_entity: sensor.my_car_charge_power
+charge_time_entity: sensor.my_car_time_to_full
+charge_limit_entity: number.my_car_charge_limit
+tyre_front_left_entity: sensor.my_car_tyre_front_left
+tyre_front_right_entity: sensor.my_car_tyre_front_right
+tyre_rear_left_entity: sensor.my_car_tyre_rear_left
+tyre_rear_right_entity: sensor.my_car_tyre_rear_right
+tyre_pressure_min: 2.2
+lock_entity: lock.my_car
+lock_hold_action:
+  action: toggle
+  confirmation: true
+climate_entity: climate.my_car
+location_entity: device_tracker.my_car
+service_entity: sensor.my_car_service_due
+mot_entity: sensor.my_car_mot_expiry
+stale_hours: 6
+plate_style: eu
+plate_country: D
+```
+
+### Error codes
+
+`error_entity` can be a sensor whose state is the fault code, such as `P0420`, or a binary sensor that is `on` when there is a fault. While it reports a fault, a warning triangle shows at the top of the card with the code underneath. The description goes under the code. It comes from `error_description_entity` if you set one, or else from the error entity's `description`, `error_description`, `message`, or `text` attribute. A binary sensor's code is read from its `code`, `error_code`, `fault_code`, or `dtc` attribute. Without a code, the card shows "Fault reported". Nothing shows while the entity reports `ok`, `none`, `no error`, `0`, `off`, or is unavailable. Tap the warning to open the entity.
+
 Left and right are the vehicle's own left and right. On a right-hand-drive car, the front left door is the passenger side.
 
 A door, window, or the boot counts as open when the entity is `on`, `open`, `down`, or any number above 0. `off`, `closed`, `up`, and `0` stay closed. Windows are highlighted red whether the door is open or shut.
@@ -86,28 +132,52 @@ The charge connector is shown for an EV or hybrid while the cable entity is conn
 
 | Option | Description |
 | --- | --- |
-| `title` | Card title. Defaults to `My Vehicle`. |
-| `car_registration` | Registration shown on a British number plate, on the same line as the title and padlock. |
+| `title` | Card title. Defaults to `My Vehicle`, in your language. |
+| `car_registration` | Registration shown on a number plate, on the same line as the title and padlock. |
+| `plate_style` | `uk` (yellow rear, the default), `uk-front` (white), `eu` (white with a blue band), or `plain`. |
+| `plate_country` | Letters in the EU plate's blue band, such as `D`. Defaults to `EU`. |
 | `vehicle_type` | `ice`, `ev`, or `hybrid`. Defaults to `ev`. |
 | `car_model` | Plan to draw. `vw-id3`, `tesla-model-3`, `bmw-3-series`, or `smart-forfour`. Defaults to `vw-id3`. |
 | `front_left_door_entity` | Front left door. Also `front_right`, `rear_left`, and `rear_right`. |
 | `front_left_window_entity` | Front left window. Also the other three side windows. |
 | `boot_entity` | Boot or tailgate. |
+| `bonnet_entity` | Bonnet or frunk. Highlighted on the plan when open. |
+| `sunroof_entity` | Sunroof. Red when open or its position is above 0. The Model 3 plan has no sunroof zone, so there it only appears in the alerts. |
+| `error_entity` | Fault code sensor, or a binary sensor that is on with a fault. See Error codes. |
+| `error_description_entity` | Description shown under the code. |
 | `headlights_entity` | Turns both headlights pale yellow when on. |
-| `line_color` | Colour of the car outline, as `[red, green, blue]` from 0 to 255, or a `#rrggbb` colour. Empty keeps the original black lines. |
+| `line_color` | Colour of the car outline, as `[red, green, blue]` from 0 to 255, or a `#rrggbb` colour. When empty, black or white to suit `background_color`, or your theme's text colour with no background. |
 | `background_color` | Fill behind the car, in the same form as `line_color`. Empty, `transparent`, or `none` leaves the card background showing. |
 | `background_transparent` | No fill behind the car, even when a background colour or the older white background is set. |
 | `white_background` | Older switch for a white plan fill. Still used when no background colour is set and the background is not transparent. |
 | `charge_cable_entity` | EV and hybrid only. Shows a Type 2 connector beside the charge port when connected, on, or plugged in. |
 | `charging_entity` | EV and hybrid only. Sensor reporting `charging` or `not charging`. The connector is green while charging and red when it is not. |
+| `charge_flap_entity` | EV and hybrid only. An amber connector marks the flap when it is open with no cable connected. |
+| `charge_power_entity` | EV and hybrid only. Charging power, shown under the battery while charging. |
+| `charge_time_entity` | EV and hybrid only. Minutes, hours, or `h:mm` remaining, or a timestamp for when charging finishes. |
+| `charge_limit_entity` | EV and hybrid only. Target charge, marked on the battery bar. |
 | `fuel_entity` | ICE and hybrid only. Fuel tank level as a percentage. |
 | `lock_entity` | Lock, binary sensor, or sensor. `locked` and `unlocked` match in any case. Red open padlock when unlocked, green closed padlock when locked. |
+| `lock_tap_action` | What tapping the padlock does. Opens the entity by default. Any Home Assistant action, with optional `confirmation`. |
+| `lock_hold_action` | What holding the padlock does. `toggle` locks or unlocks a lock entity. |
+| `tyre_front_left_entity` | Tyre pressure, shown beside the wheel. Also `tyre_front_right_entity`, `tyre_rear_left_entity`, and `tyre_rear_right_entity`. |
+| `tyre_pressure_min` | Tyres below this, in the unit their entities report, turn red. |
+| `climate_entity` | Climate, switch, input boolean, button, or script for heating or cooling the car. Shown as a button under the plan. |
+| `cabin_temperature_entity` | Cabin temperature for the climate button. Otherwise the climate entity's current temperature. |
+| `climate_tap_action` | Defaults to `toggle`, which turns climate on or off, or presses a button. |
+| `climate_hold_action` | Defaults to `more-info`. |
+| `location_entity` | Device tracker or person. Shows Home, the zone, or Away. |
+| `service_entity` | Date, days, or distance until the next service, or a binary sensor that is on when due. Amber within 30 days or 1,000 distance units, red when overdue. |
+| `mot_entity` | The MOT expiry date or days left, shown the same way. |
 | `battery_entity` | EV and hybrid only. Battery state of charge, usually a percentage. |
 | `mileage_entity` | Odometer. |
 | `mileage_unit` | `mi` or `km`, the unit that entity reports. |
 | `range_entity` | Remaining range. |
 | `range_unit` | `mi` or `km`, the unit that entity reports. |
 | `display_unit` | `mi` or `km`, the unit shown on the card. |
+| `show_last_updated` | Shows when the car last reported. Defaults to `true`. |
+| `last_updated_entity` | A timestamp of the car's last report, or any entity that changes when it reports. Otherwise the newest change among the card's entities. |
+| `stale_hours` | Hours before the last update turns amber. Defaults to `12`. |
 
 ## Development
 

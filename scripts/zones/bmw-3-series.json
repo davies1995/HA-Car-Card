@@ -11,5 +11,8 @@
   },
   "boot": [[144, 738]],
   "headlights": [[[88, 37]]],
-  "charge_port": [35, 224]
+  "charge_port": [35, 224],
+  "wheels": [157, 611],
+  "bonnet": [[176, 162]],
+  "sunroof": [[176, 435]]
 }

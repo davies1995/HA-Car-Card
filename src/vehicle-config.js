@@ -21,6 +21,31 @@ export const HEADLIGHT_DEF = {
   short: "Headlights",
 };
 
+export const BONNET_DEF = { key: "bonnet_entity", id: "bonnet", label: "Bonnet or frunk", short: "Bonnet" };
+
+export const SUNROOF_DEF = { key: "sunroof_entity", id: "sunroof", label: "Sunroof", short: "Sunroof" };
+
+export const CHARGE_FLAP_DEF = {
+  key: "charge_flap_entity",
+  id: "charge-flap",
+  label: "Charge flap",
+  short: "Charge flap",
+};
+
+export const TYRE_DEFS = [
+  { key: "tyre_front_left_entity", id: "front-left", label: "Front left tyre" },
+  { key: "tyre_front_right_entity", id: "front-right", label: "Front right tyre" },
+  { key: "tyre_rear_left_entity", id: "rear-left", label: "Rear left tyre" },
+  { key: "tyre_rear_right_entity", id: "rear-right", label: "Rear right tyre" },
+];
+
+export const PLATE_STYLES = [
+  { value: "uk", label: "UK rear (yellow)" },
+  { value: "uk-front", label: "UK front (white)" },
+  { value: "eu", label: "EU (blue band)" },
+  { value: "plain", label: "Plain (white)" },
+];
+
 export const CHARGE_CABLE_DEF = {
   key: "charge_cable_entity",
   id: "charge-cable",
@@ -167,8 +192,12 @@ export function convertDistance(value, fromUnit, toUnit) {
   return value / KM_PER_MILE;
 }
 
-export function formatDistance(value) {
-  return new Intl.NumberFormat("en-GB", { maximumFractionDigits: 0 }).format(Math.round(value));
+export function formatDistance(value, locale = "en-GB") {
+  try {
+    return new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(Math.round(value));
+  } catch (error) {
+    return new Intl.NumberFormat("en-GB", { maximumFractionDigits: 0 }).format(Math.round(value));
+  }
 }
 
 export function unitLabel(unit) {

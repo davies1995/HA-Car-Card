@@ -38,3 +38,13 @@ export function planBackground(config) {
   }
   return cssColor(config.background_color) || (config.white_background ? "#ffffff" : "");
 }
+
+/** Black or white, whichever reads better on a background colour. */
+export function contrastColor(background) {
+  const hex = cssColor(background);
+  if (!hex) return "";
+  const [red, green, blue] = [1, 3, 5].map((start) => Number.parseInt(hex.slice(start, start + 2), 16) / 255);
+  const linear = (channel) => (channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
+  const luminance = 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue);
+  return luminance > 0.4 ? "#000000" : "#ffffff";
+}

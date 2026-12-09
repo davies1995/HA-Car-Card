@@ -101,6 +101,18 @@ export const styles = css`
     background: #f5c400;
   }
 
+  .plate-uk-front,
+  .plate-eu,
+  .plate-plain {
+    background: #fff;
+  }
+
+  .plate-eu .plate-band {
+    width: auto;
+    min-width: 16px;
+    padding: 0 3px;
+  }
+
   .plate-band {
     display: flex;
     align-items: center;
@@ -158,6 +170,7 @@ export const styles = css`
   }
 
   .info-box {
+    box-sizing: border-box;
     background: var(--secondary-background-color, rgba(0, 0, 0, 0.05));
     border-radius: 8px;
     padding: 12px;
@@ -232,17 +245,34 @@ export const styles = css`
   }
 
   .progress-bar {
+    position: relative;
     width: 100%;
     height: 6px;
     background-color: var(--divider-color, #e0e0e0);
     border-radius: 3px;
     margin-top: 6px;
-    overflow: hidden;
+  }
+
+  .limit-marker {
+    position: absolute;
+    top: -3px;
+    bottom: -3px;
+    width: 2px;
+    margin-left: -1px;
+    border-radius: 1px;
+    background: var(--primary-text-color, #212121);
+    opacity: 0.7;
+  }
+
+  .level-details {
+    margin-top: 6px;
+    font-size: 0.85rem;
+    color: var(--secondary-text-color);
   }
 
   .progress-fill {
     height: 100%;
-    background-color: var(--primary-color);
+    background-color: var(--primary-color, #03a9f4);
     border-radius: 3px;
     transition: width 0.3s ease-in-out;
   }
@@ -256,7 +286,7 @@ export const styles = css`
   }
 
   .progress-fill.high {
-    background-color: var(--primary-color);
+    background-color: var(--primary-color, #03a9f4);
   }
 
   .progress-fill.charging {
@@ -289,6 +319,56 @@ export const styles = css`
     padding-inline: 34px;
   }
 
+  .plan-canvas.has-tyres {
+    padding-inline: 52px;
+  }
+
+  .tyre {
+    position: absolute;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 44px;
+    padding: 2px 4px;
+    border: none;
+    border-radius: 8px;
+    background: var(--secondary-background-color, rgba(0, 0, 0, 0.05));
+    color: var(--primary-text-color);
+    font: inherit;
+    line-height: 1.1;
+    transform: translateY(-50%);
+    cursor: pointer;
+  }
+
+  .tyre-value {
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  .tyre-unit {
+    font-size: 0.7rem;
+    color: var(--secondary-text-color);
+  }
+
+  .tyre.low {
+    background: var(--error-color, #e53935);
+    color: #fff;
+  }
+
+  .tyre.low .tyre-unit {
+    color: inherit;
+  }
+
+  .tyre.missing {
+    color: var(--disabled-text-color, var(--secondary-text-color));
+  }
+
+  .tyre:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+  }
+
   .charge-plug {
     position: absolute;
     right: 2px;
@@ -308,6 +388,11 @@ export const styles = css`
 
   .charge-plug.not-charging {
     color: var(--error-color, #e53935);
+  }
+
+  .charge-plug.flap-open {
+    color: var(--warning-color, #fb8c00);
+    opacity: 0.8;
   }
 
   .plan-canvas > svg {
@@ -338,7 +423,8 @@ export const styles = css`
     fill-opacity: 0.62;
   }
 
-  .plan-zone.boot-zone.is-open {
+  .plan-zone.boot-zone.is-open,
+  .plan-zone.bonnet-zone.is-open {
     fill: var(--warning-color, #fb8c00);
     fill-opacity: 0.5;
   }
@@ -346,6 +432,11 @@ export const styles = css`
   .plan-zone.light-zone.is-open {
     fill: #fff3b0;
     fill-opacity: 0.92;
+  }
+
+  .plan-zone.is-unavailable {
+    fill: var(--disabled-text-color, #9e9e9e);
+    fill-opacity: 0.35;
   }
 
   .plan-zone.interactive {
@@ -366,6 +457,7 @@ export const styles = css`
   }
 
   .battery {
+    box-sizing: border-box;
     display: flex;
     align-items: center;
     gap: 12px;
@@ -406,6 +498,139 @@ export const styles = css`
     color: var(--secondary-text-color);
     font-size: 0.95rem;
     line-height: 1.4;
+  }
+
+  .fault {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    width: 100%;
+    margin: 0 0 16px;
+    padding: 12px;
+    border: 1px solid var(--warning-color, #fb8c00);
+    border-radius: 12px;
+    background: rgba(251, 140, 0, 0.12);
+    color: var(--primary-text-color);
+    font: inherit;
+    text-align: center;
+    cursor: pointer;
+  }
+
+  .fault-icon {
+    width: 36px;
+    height: 36px;
+    flex: none;
+    color: var(--warning-color, #fb8c00);
+  }
+
+  .fault-mark {
+    fill: var(--card-background-color, #fff);
+  }
+
+  .fault-code {
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    overflow-wrap: anywhere;
+  }
+
+  .fault-text {
+    font-size: 0.9rem;
+    color: var(--secondary-text-color);
+    overflow-wrap: anywhere;
+  }
+
+  .fault:focus-visible,
+  .chip:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 0 0 12px;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    padding: 6px 12px;
+    border: none;
+    border-radius: 18px;
+    background: var(--secondary-background-color, rgba(0, 0, 0, 0.05));
+    color: var(--primary-text-color);
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+
+  .chip span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .chip ha-icon {
+    --mdc-icon-size: 18px;
+    flex: 0 0 auto;
+  }
+
+  .chip.active ha-icon {
+    color: var(--primary-color);
+  }
+
+  .chip.soon {
+    background: rgba(251, 140, 0, 0.16);
+  }
+
+  .chip.soon ha-icon {
+    color: var(--warning-color, #fb8c00);
+  }
+
+  .chip.overdue {
+    background: rgba(229, 57, 53, 0.16);
+  }
+
+  .chip.overdue ha-icon {
+    color: var(--error-color, #e53935);
+  }
+
+  .chip.muted {
+    color: var(--disabled-text-color, var(--secondary-text-color));
+    cursor: default;
+  }
+
+  .lock-badge {
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+
+  .updated {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    margin-top: 12px;
+    font-size: 0.8rem;
+    color: var(--secondary-text-color);
+  }
+
+  .updated ha-icon {
+    --mdc-icon-size: 16px;
+  }
+
+  .updated.stale {
+    color: var(--warning-color, #fb8c00);
   }
 
   @media (prefers-reduced-motion: reduce) {
