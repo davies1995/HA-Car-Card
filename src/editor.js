@@ -75,7 +75,7 @@ function vehicleSection(transparent) {
     {
       name: "car_model",
       label: "Vehicle plan",
-      helper: "Top-down view drawn on the card. Choose VW ID.3, Tesla Model 3, or BMW 3 Series for those plans. More vehicles can be added here later.",
+      helper: "Top-down view drawn on the card. Choose VW ID.3, Tesla Model 3, BMW 3 Series, or smart forfour for those plans. More vehicles can be added here later.",
       selector: {
         select: {
           mode: "dropdown",
@@ -86,7 +86,7 @@ function vehicleSection(transparent) {
     {
       name: "line_color",
       label: "Line colour",
-      helper: "Recolours the lines in the VW ID.3, Tesla Model 3, and BMW 3 Series drawings. Leave empty to keep them black.",
+      helper: "Recolours the lines in the VW ID.3, Tesla Model 3, BMW 3 Series, and smart forfour drawings. Leave empty to keep them black.",
       selector: { color_rgb: {} },
     },
     {

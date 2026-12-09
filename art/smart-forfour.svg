@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="400" height="800" viewBox="0 0 400 800">
+  <!-- Top-down plan of a smart forfour, front at the top. Source for src/vehicles/smart-forfour-plan.js. -->
+  <g fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Body outline -->
+    <path d="M200,28 C128,28 74,32 52,46 C34,58 28,84 27,118 C26,140 24,160 24,190 L26,560 C24,600 24,640 25,690 C26,730 32,752 50,762 C78,774 140,776 200,776 C260,776 322,774 350,762 C368,752 374,730 375,690 C376,640 376,600 374,560 L376,190 C376,160 374,140 373,118 C372,84 366,58 348,46 C326,32 272,28 200,28 Z"/>
+
+    <!-- Front bumper and smart grille -->
+    <path d="M62,58 C110,44 290,44 338,58"/>
+    <path d="M150,48 C170,52 230,52 250,48" stroke-width="2"/>
+    <circle cx="200" cy="64" r="8" stroke-width="2.5"/>
+    <path d="M196,60 C204,58 207,66 202,69" stroke-width="2"/>
+
+    <!-- Bonnet and cowl -->
+    <path d="M88,198 C150,186 250,186 312,198"/>
+    <path d="M96,186 C150,176 250,176 304,186" stroke-width="2"/>
+
+    <!-- Windscreen: outer frame and glass -->
+    <path d="M90,204 C150,194 250,194 310,204 C318,206 321,212 320,218 L308,300 C307,305 303,307 298,306 C236,299 164,299 102,306 C97,307 93,305 92,300 L80,218 C79,212 82,206 90,204 Z"/>
+    <path d="M98,214 C150,206 250,206 302,214 C308,215 310,219 309,224 L299,290 C298,294 295,295 291,295 C234,289 166,289 109,295 C105,295 102,294 101,290 L91,224 C90,219 92,215 98,214 Z" stroke-width="2"/>
+
+    <!-- Tridion roof frame and inset roof panel -->
+    <path d="M94,306 C88,400 88,520 96,612 C160,620 240,620 304,612 C312,520 312,400 306,306"/>
+    <path d="M112,322 C140,316 260,316 288,322 C294,400 294,520 288,596 C240,602 160,602 112,596 C106,520 106,400 112,322 Z" stroke-width="2.5"/>
+    <path d="M118,330 C144,325 256,325 282,330 C287,400 287,518 282,588 C238,593 162,593 118,588 C113,518 113,400 118,330 Z" stroke-width="1.5"/>
+    <rect x="192" y="570" width="16" height="12" rx="5" stroke-width="2"/>
+
+    <!-- Rear window and roof spoiler -->
+    <path d="M96,612 C160,622 240,622 304,612 L298,680 C240,688 160,688 102,680 Z"/>
+    <path d="M106,622 C160,630 240,630 294,622 L290,672 C238,679 162,679 110,672 Z" stroke-width="2"/>
+
+    <!-- Tailgate -->
+    <path d="M90,688 C150,698 250,698 310,688"/>
+    <path d="M86,690 C84,720 86,744 92,758 C150,766 250,766 308,758 C314,744 316,720 314,690" stroke-width="2"/>
+    <path d="M170,724 L230,724" stroke-width="2.5"/>
+    <path d="M64,766 C120,772 280,772 336,766" stroke-width="2"/>
+  </g>
+
+  <!-- Left side; the right side is its mirror image -->
+  <g id="side" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Headlight -->
+    <path d="M42,62 C60,48 96,42 122,44 C126,60 116,82 94,92 C72,100 52,100 38,96 C34,80 36,70 42,62 Z"/>
+    <path d="M50,70 C66,60 92,56 110,56 C108,70 98,80 84,84" stroke-width="2"/>
+    <!-- Front wing and bonnet edge -->
+    <path d="M58,100 C66,130 76,170 88,198" stroke-width="2.5"/>
+    <path d="M36,104 C40,140 42,180 44,212" stroke-width="2"/>
+    <!-- Shoulder line and side glass -->
+    <path d="M44,212 C46,320 46,500 46,700" stroke-width="2"/>
+    <path d="M54,296 C70,298 84,302 92,310 C88,360 88,410 89,456 L56,458 C52,400 52,340 54,296 Z" stroke-width="2.5"/>
+    <path d="M56,470 L89,470 C90,520 92,570 96,606 C80,604 66,598 60,590 C56,550 55,510 56,470 Z" stroke-width="2.5"/>
+    <!-- Door shut lines -->
+    <path d="M25,252 L44,256" stroke-width="2.5"/>
+    <path d="M26,464 L46,464" stroke-width="2.5"/>
+    <path d="M26,622 L46,618" stroke-width="2.5"/>
+    <!-- Door handles -->
+    <path d="M30,420 L30,440" stroke-width="2.5"/>
+    <path d="M30,590 L30,606" stroke-width="2.5"/>
+    <!-- Mirror -->
+    <path d="M44,226 L18,224 C10,224 5,230 5,238 C5,246 10,252 18,252 L44,248"/>
+    <path d="M14,230 C10,234 10,244 14,248" stroke-width="2"/>
+    <!-- Rear light -->
+    <path d="M30,700 C38,704 52,704 60,700 L62,744 C58,754 48,758 40,756 C32,746 30,724 30,700 Z" stroke-width="2.5"/>
+    <!-- Wheel arches -->
+    <path d="M26,92 C30,110 32,150 30,176" stroke-width="2"/>
+    <path d="M27,606 C30,630 32,668 29,690" stroke-width="2"/>
+  </g>
+  <use xlink:href="#side" transform="matrix(-1 0 0 1 400 0)"/>
+</svg>

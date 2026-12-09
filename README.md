@@ -4,9 +4,9 @@
   <img src="icon.png" alt="Car Info Card icon" width="128" height="128">
 </p>
 
-A Home Assistant Lovelace card that shows a top-down plan of a vehicle. VW ID.3, Tesla Model 3, and BMW 3 Series use those line drawings, with doors, windows, the boot, and headlights highlighted in place. Windows turn red when they are down, and the boot is highlighted when it is open. The card also shows battery state of charge, mileage, and range, and can convert mileage and range between miles and kilometres.
+A Home Assistant Lovelace card that shows a top-down plan of a vehicle. VW ID.3, Tesla Model 3, BMW 3 Series, and smart forfour use those line drawings, with doors, windows, the boot, and headlights highlighted in place. Windows turn red when they are down, and the boot is highlighted when it is open. The card also shows battery state of charge, mileage, and range, and can convert mileage and range between miles and kilometres.
 
-Choose the plan in the card settings. The Model 3 charge port is on the left rear. The 3 Series charge port is on the front left.
+Choose the plan in the card settings. The Model 3 charge port is on the left rear. The 3 Series charge port is on the front left. The forfour charge port is on the right rear.
 
 ## Features
 
@@ -89,7 +89,7 @@ The charge connector is shown for an EV or hybrid while the cable entity is conn
 | `title` | Card title. Defaults to `My Vehicle`. |
 | `car_registration` | Registration shown on a British number plate, on the same line as the title and padlock. |
 | `vehicle_type` | `ice`, `ev`, or `hybrid`. Defaults to `ev`. |
-| `car_model` | Plan to draw. `vw-id3`, `tesla-model-3`, or `bmw-3-series`. Defaults to `vw-id3`. |
+| `car_model` | Plan to draw. `vw-id3`, `tesla-model-3`, `bmw-3-series`, or `smart-forfour`. Defaults to `vw-id3`. |
 | `front_left_door_entity` | Front left door. Also `front_right`, `rear_left`, and `rear_right`. |
 | `front_left_window_entity` | Front left window. Also the other three side windows. |
 | `boot_entity` | Boot or tailgate. |
@@ -118,7 +118,7 @@ npm install
 npm run build
 ```
 
-The bundle is written to `dist/car-info-card.js`. To add another vehicle, add a renderer next to `src/vehicles/vw-id3.js` and register it in `src/vehicles/index.js` and `VEHICLE_OPTIONS`.
+The bundle is written to `dist/car-info-card.js`. To add another vehicle, add a renderer next to `src/vehicles/vw-id3.js` and register it in `src/vehicles/index.js` and `VEHICLE_OPTIONS`. The smart forfour plan is drawn in `art/smart-forfour.svg`; that SVG is the source for the PNG embedded in `src/vehicles/smart-forfour-plan.js`, so render it again to 400 × 800 with a transparent background after changing it.
 
 ## Releasing
 

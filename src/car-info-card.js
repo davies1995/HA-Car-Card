@@ -388,7 +388,7 @@ if (!window.customCards.some((card) => card.type === "car-info-card")) {
     name: "Car Info Card",
     preview: true,
     description:
-      "Top-down vehicle plan for ICE, EV, and hybrid vehicles, including a VW ID.3, Tesla Model 3, and BMW 3 Series.",
+      "Top-down vehicle plan for ICE, EV, and hybrid vehicles, including a VW ID.3, Tesla Model 3, BMW 3 Series, and smart forfour.",
     documentationURL: "https://github.com/davies1995/HA-Car-Card",
   });
 }
