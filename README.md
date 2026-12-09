@@ -146,7 +146,7 @@ Each vehicle is a data module in `src/vehicles/`, such as `vw-id3.js`. It gives 
    python3 scripts/trace-zones.py zones scripts/zones/my-car.json --write
    ```
 
-   The Tesla Model 3 and BMW 3 Series zones come from the specs in `scripts/zones/`. The VW ID.3 and smart forfour zones were placed by hand alongside their SVG drawings.
+   Every vehicle's zones come from its spec in `scripts/zones/`. After changing a drawing, run `zones --write` with its spec again. A part that is not one enclosed shape can be given as an outline instead: `headlight_points` with `centre_x` for the headlights, or `boot_points` for the boot, as the VW ID.3 spec does for its tailgate.
 5. Run `npm test`, which checks that every polygon is complete and on the drawing, then `npm run build`.
 
 The VW ID.3 and smart forfour plans are drawn in `art/vw-id3.svg` and `art/smart-forfour.svg`. After changing one, render it to a PNG at the SVG's own size with a transparent background and run step 2 again.

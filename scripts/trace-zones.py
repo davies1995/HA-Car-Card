@@ -20,7 +20,8 @@ Needs OpenCV and NumPy (pip install -r scripts/requirements.txt).
    - windows: points inside the glass for each side window. Several points join several pieces of glass.
    - doors: the top and bottom of the front and rear doors. A door is the strip between the body's outer
      edge and that side's window.
-   - boot: points inside the boot lid.
+   - boot: points inside the boot lid. With several points, the zone is one outline around them all.
+     Or "boot_points" with the outline as "x,y x,y ...", for a boot that is not an enclosed shape.
    - headlights: points inside each lamp, or "headlight_points" with the left lamp's outline as
      "x,y x,y ..." and "centre_x" to mirror it for the right lamp.
 
@@ -96,13 +97,16 @@ def points_text(points):
     return " ".join(f"{int(x)},{int(y)}" for x, y in points)
 
 
-def outline(mask):
-    """A polygon around a region, out to the middle of its border lines."""
+def outline(mask, hull=False):
+    """A polygon around a region, out to the middle of its border lines. With hull, one convex outline
+    around every piece."""
     mask = cv2.dilate(mask.astype(np.uint8), np.ones((5, 5), np.uint8))
     # Join pieces split by a thin line, such as a door window and its quarter light.
     mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
     contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
-    contour = cv2.approxPolyDP(max(contours, key=cv2.contourArea), 1.2, True)
+    # Pieces too far apart to join, such as a hatch's window, spoiler, and lower glass, share one outline.
+    contour = contours[0] if len(contours) == 1 and not hull else cv2.convexHull(np.concatenate(contours))
+    contour = cv2.approxPolyDP(contour, 1.2, True)
     return points_text(point[0] for point in contour)
 
 
@@ -146,7 +150,12 @@ def trace(spec):
         zones["windows"][side] = outline(window)
         top, bottom = door_rows["front" if side.startswith("front") else "rear"]
         zones["doors"][side] = door_strip(labels, side, top, bottom, window)
-    zones["boot"] = outline(regions_at(labels, spec["boot"], "boot"))
+    if "boot_points" in spec:
+        zones["boot"] = spec["boot_points"]
+    else:
+        # A boot lid is one panel. Where the drawing splits it into pieces, such as a hatch's window,
+        # spoiler, and lower glass, one outline goes around them all.
+        zones["boot"] = outline(regions_at(labels, spec["boot"], "boot"), hull=len(spec["boot"]) > 1)
     if "headlight_points" in spec:
         zones["headlights"] = [spec["headlight_points"], mirror(spec["headlight_points"], spec["centre_x"])]
     else:
