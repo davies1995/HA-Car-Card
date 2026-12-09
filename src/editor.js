@@ -1,7 +1,7 @@
 import { LitElement, html, css } from "lit";
 import { cssColor } from "./color.js";
 import { dueSource } from "./readings.js";
-import { lookUpMot, normaliseRegistration } from "./mot-lookup.js";
+import { lookUpMot, lookupAvailable, normaliseRegistration } from "./mot-lookup.js";
 import { localize } from "./localize.js";
 import { editorText } from "./editor-strings.js";
 import {
@@ -307,6 +307,8 @@ export class CarInfoCardEditor extends LitElement {
   }
 
   _renderLookup(tr) {
+    // Only offered once the DVLA lookup is set up in Home Assistant's configuration.
+    if (!lookupAvailable(this.hass, this._config)) return "";
     const registration = normaliseRegistration(this._config.car_registration);
     const lookup = this._lookup;
     const message = lookup?.message ?? (registration ? tr("mot_lookup.ready", { registration }) : tr("mot_lookup.no_registration"));
