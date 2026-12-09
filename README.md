@@ -125,31 +125,34 @@ The bundle is written to `dist/car-info-card.js`, and that file is committed. Th
 
 Each vehicle is a data module in `src/vehicles/`, such as `vw-id3.js`. It gives the drawing, its size and `viewBox`, the charge port position, and the polygons for the four doors, four windows, two headlights, and the boot, in the drawing's own pixel coordinates. `src/vehicles/plan.js` draws every vehicle from that data.
 
-1. Make a top-down drawing with the front at the top: black lines on a transparent background, about 800 pixels tall.
-2. Turn it into a plan module. This shrinks the PNG and needs Pillow:
+`scripts/plans.py` makes and maintains vehicles. It needs Python 3.10 or newer and the packages in `scripts/requirements.txt`:
+
+```bash
+pip install -r scripts/requirements.txt
+```
+
+1. Make a top-down drawing with the front at the top: black lines on a transparent background, about 800 pixels tall, as SVG or PNG. Then start the vehicle:
 
    ```bash
-   python3 scripts/plan-to-js.py my-car.png MY_CAR_PLAN > src/vehicles/my-car-plan.js
+   python3 scripts/plans.py new my-car --label "My Car" --art my-car.svg
    ```
 
-3. Copy `src/vehicles/smart-forfour.js`, change the id, label, and size, and add it to `VEHICLES` in `src/vehicles/index.js`. The editor's picker and help text follow that list.
-4. Trace the highlight zones from the drawing. `scripts/trace-zones.py` finds the enclosed shapes, so each window, the boot, and the headlights follow the lines, and each door is the strip between the body edge and its window. It needs OpenCV (`pip install -r scripts/requirements.txt`).
+   This stores the drawing in `src/vehicles/my-car-plan.js`, writes the data module `src/vehicles/my-car.js`, adds it to `VEHICLES` in `src/vehicles/index.js`, and starts a spec at `scripts/zones/my-car.json`. It also writes `my-car-regions.png`, which marks every enclosed shape in the drawing with a point inside it.
+
+2. Fill in the spec with points from that image: one inside each left-hand side window, the boot lid, and the left headlight; the top and bottom rows of the front and rear doors; and the point the charge connector sits beside. The right-hand side is mirrored from the left unless you give it too. `python3 scripts/plans.py --help` describes every field, and `scripts/zones/` has a spec for each vehicle.
+
+3. Check the zones over the drawing, labelled and in the card's colours, then write them into the data module:
 
    ```bash
-   python3 scripts/trace-zones.py regions src/vehicles/my-car-plan.js regions.png
+   python3 scripts/plans.py zones scripts/zones/my-car.json --preview zones.png
+   python3 scripts/plans.py zones scripts/zones/my-car.json --write
    ```
 
-   `regions.png` numbers every enclosed shape, with a point inside each. Write a spec naming the shapes by those points, like `scripts/zones/bmw-3-series.json`, then check the zones over the drawing and write them into the vehicle module:
+   The tool warns about likely mistakes, such as a point that picked the body instead of a window, or left and right shapes of very different sizes.
 
-   ```bash
-   python3 scripts/trace-zones.py zones scripts/zones/my-car.json --preview zones.png
-   python3 scripts/trace-zones.py zones scripts/zones/my-car.json --write
-   ```
+4. Run `npm test`, then `npm run build`.
 
-   Every vehicle's zones come from its spec in `scripts/zones/`. After changing a drawing, run `zones --write` with its spec again. A part that is not one enclosed shape can be given as an outline instead: `headlight_points` with `centre_x` for the headlights, or `boot_points` for the boot, as the VW ID.3 spec does for its tailgate.
-5. Run `npm test`, which checks that every polygon is complete and on the drawing, then `npm run build`.
-
-The VW ID.3 and smart forfour plans are drawn in `art/vw-id3.svg` and `art/smart-forfour.svg`. After changing one, render it to a PNG at the SVG's own size with a transparent background and run step 2 again.
+After changing a drawing, store it again with `python3 scripts/plans.py render art/my-car.svg src/vehicles/my-car-plan.js` (or `encode` for a PNG), then run `zones --write` again. `python3 scripts/plans.py check` fails if any vehicle's zones differ from its spec, and CI runs it on every push. The VW ID.3 and smart forfour drawings are in `art/`.
 
 ## Releasing
 

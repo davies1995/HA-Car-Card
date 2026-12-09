@@ -25,7 +25,9 @@ test("the editor options list every vehicle", () => {
     VEHICLE_OPTIONS.map((option) => option.value),
     VEHICLES.map((vehicle) => vehicle.id)
   );
-  assert.equal(vehicleNames("and"), "VW ID.3, Tesla Model 3, BMW 3 Series, and smart forfour");
+  const labels = VEHICLES.map((vehicle) => vehicle.label);
+  assert.equal(vehicleNames("and"), `${labels.slice(0, -1).join(", ")}, and ${labels.at(-1)}`);
+  assert.ok(vehicleNames("or").endsWith(` or ${labels.at(-1)}`));
 });
 
 for (const vehicle of VEHICLES) {

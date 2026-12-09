@@ -3,14 +3,13 @@
   "vehicle": "src/vehicles/vw-id3.js",
   "windows": {
     "front-left": [[70, 428]],
-    "front-right": [[329, 428]],
-    "rear-left": [[73, 489]],
-    "rear-right": [[326, 489]]
+    "rear-left": [[73, 489]]
   },
   "doors": {
     "front": [224, 462],
     "rear": [470, 664]
   },
   "boot_points": "79,690 86,680 200,672 314,680 321,690 330,772 334,812 200,822 66,812 70,772",
-  "headlights": [[[72, 56]], [[327, 56]]]
+  "headlights": [[[72, 56]]],
+  "charge_port": [368, 654]
 }

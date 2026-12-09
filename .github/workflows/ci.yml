@@ -36,3 +36,18 @@ jobs:
             echo "::error file=dist/car-info-card.js::dist/car-info-card.js is out of date. Run npm run build and commit the result."
             exit 1
           fi
+
+  plans:
+    name: Vehicle zones match their specs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v7
+
+      - name: Install the plan tools
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --quiet -r scripts/requirements.txt
+
+      - name: Check every vehicle's zones against its spec
+        run: .venv/bin/python scripts/plans.py check

@@ -3,14 +3,13 @@
   "vehicle": "src/vehicles/smart-forfour.js",
   "windows": {
     "front-left": [[62, 316]],
-    "front-right": [[337, 316]],
-    "rear-left": [[70, 520]],
-    "rear-right": [[329, 520]]
+    "rear-left": [[70, 520]]
   },
   "doors": {
     "front": [230, 441],
     "rear": [445, 634]
   },
   "boot": [[118, 630], [98, 673], [153, 712]],
-  "headlights": [[[64, 66]], [[335, 66]]]
+  "headlights": [[[64, 66]]],
+  "charge_port": [374, 640]
 }
