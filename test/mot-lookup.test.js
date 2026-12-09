@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { lookUpMot, lookupAction, normaliseRegistration, readLookupResponse } from "../src/mot-lookup.js";
+import { lookUpMot, lookupAction, lookupAvailable, normaliseRegistration, readLookupResponse } from "../src/mot-lookup.js";
 
 test("registrations are sent as capitals and digits only", () => {
   assert.equal(normaliseRegistration(" ab12 cde "), "AB12CDE");
@@ -67,4 +67,12 @@ test("the lookup explains what is missing before calling anything", async () => 
   assert.deepEqual(await lookUpMot(failing, { car_registration: "AB12CDE" }), { error: "failed", detail: "Timeout" });
   const notFound = { ...failing, callWS: async () => Promise.reject(new Error("Error. Url: https://example. Status code 404")) };
   assert.equal((await lookUpMot(notFound, { car_registration: "AB12CDE" })).error, "not_found");
+});
+
+test("the lookup is only available once its action is in Home Assistant", () => {
+  assert.equal(lookupAvailable({ services: {} }, {}), false);
+  assert.equal(lookupAvailable({ services: { rest_command: { other: {} } } }, {}), false);
+  assert.equal(lookupAvailable({ services: { rest_command: { dvla_vehicle_enquiry: {} } } }, {}), true);
+  assert.equal(lookupAvailable({ services: { rest_command: { my_dvla: {} } } }, { mot_lookup_action: "rest_command.my_dvla" }), true);
+  assert.equal(lookupAvailable(undefined, {}), false);
 });

@@ -123,7 +123,7 @@ The card's settings can fill in the MOT date from the registration on the card, 
 
 4. Restart Home Assistant.
 
-Then, in the card's settings, enter the registration under **Vehicle**, open **Service and MOT**, and press **Look up MOT date**. The card asks the DVLA for the MOT expiry date and sets it as the MOT date. It is a fixed date, so look it up again after the car's next MOT. A car under three years old has no MOT date yet. To give the command another name, set `mot_lookup_action` to it, such as `rest_command.my_dvla`.
+Then, in the card's settings, enter the registration under **Vehicle**, open **Service and MOT**, and press **Look up MOT date**. The button only appears once the command is set up. The card asks the DVLA for the MOT expiry date and sets it as the MOT date. It is a fixed date, so look it up again after the car's next MOT. A car under three years old has no MOT date yet. To give the command another name, set `mot_lookup_action` to it, such as `rest_command.my_dvla`.
 
 ## Usage
 

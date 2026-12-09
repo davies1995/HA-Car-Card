@@ -22,6 +22,12 @@ export function lookupAction(config) {
   return match ? [match[1], match[2]] : null;
 }
 
+/** Whether Home Assistant has the lookup action, so the editor shows the lookup button only once it is set up. */
+export function lookupAvailable(hass, config) {
+  const action = lookupAction(config);
+  return Boolean(action && hass?.services?.[action[0]]?.[action[1]]);
+}
+
 /**
  * Reads the action's response, { status, content, headers }, into one of:
  *   { date: "YYYY-MM-DD", motStatus }   the MOT expiry date
@@ -57,8 +63,8 @@ export function readLookupResponse(response) {
 export async function lookUpMot(hass, config) {
   const registration = normaliseRegistration(config?.car_registration);
   if (!registration) return { error: "no_registration" };
+  if (!lookupAvailable(hass, config)) return { error: "no_action" };
   const action = lookupAction(config);
-  if (!action || !hass?.services?.[action[0]]?.[action[1]]) return { error: "no_action" };
   try {
     const result = await hass.callWS({
       type: "call_service",
