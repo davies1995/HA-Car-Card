@@ -1,0 +1,17 @@
+{
+  "plan": "src/vehicles/generic-suv-plan.js",
+  "vehicle": "src/vehicles/generic-suv.js",
+  "windows": {
+    "front-left": [[69, 458]],
+    "rear-left": [[70, 606]]
+  },
+  "doors": {
+    "front": [301, 495],
+    "rear": [501, 636]
+  },
+  "boot_points": "88,845 86,840 93,778 98,768 200,762 302,768 307,778 314,840 312,845 200,850",
+  "headlights": [[[54, 53]]],
+  "charge_port": [365, 690],
+  "wheels": [178, 672],
+  "bonnet": [[200, 127]]
+}

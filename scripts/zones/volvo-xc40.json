@@ -1,0 +1,18 @@
+{
+  "plan": "src/vehicles/volvo-xc40-plan.js",
+  "vehicle": "src/vehicles/volvo-xc40.js",
+  "windows": {
+    "front-left": [[71, 456]],
+    "rear-left": [[72, 598]]
+  },
+  "doors": {
+    "front": [317, 494],
+    "rear": [500, 682]
+  },
+  "boot_points": "92,821 90,821 97,736 102,726 200,720 298,726 303,736 310,821 308,821 200,826",
+  "headlights": [[[55, 55]]],
+  "charge_port": [35, 686],
+  "wheels": [169, 659],
+  "bonnet": [[200, 143]],
+  "sunroof": [[157, 534]]
+}

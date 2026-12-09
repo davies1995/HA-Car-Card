@@ -1,0 +1,17 @@
+{
+  "plan": "src/vehicles/ford-mustang-mach-e-plan.js",
+  "vehicle": "src/vehicles/ford-mustang-mach-e.js",
+  "windows": {
+    "front-left": [[71, 472]],
+    "rear-left": [[74, 625]]
+  },
+  "doors": {
+    "front": [333, 511],
+    "rear": [517, 718]
+  },
+  "boot_points": "104,865 102,860 109,792 114,782 200,776 286,782 291,792 298,860 296,865 200,870",
+  "headlights": [[[63, 68]]],
+  "charge_port": [35, 164],
+  "wheels": [168, 704],
+  "bonnet": [[200, 145]]
+}

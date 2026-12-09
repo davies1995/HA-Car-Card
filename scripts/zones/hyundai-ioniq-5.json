@@ -1,0 +1,17 @@
+{
+  "plan": "src/vehicles/hyundai-ioniq-5-plan.js",
+  "vehicle": "src/vehicles/hyundai-ioniq-5.js",
+  "windows": {
+    "front-left": [[68, 462]],
+    "rear-left": [[69, 609]]
+  },
+  "doors": {
+    "front": [318, 500],
+    "rear": [506, 637]
+  },
+  "boot_points": "86,841 84,833 91,751 96,741 200,735 304,741 309,751 316,833 314,841 200,846",
+  "headlights": [[[56, 73]]],
+  "charge_port": [365, 691],
+  "wheels": [160, 696],
+  "bonnet": [[200, 122]]
+}

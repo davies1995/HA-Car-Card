@@ -21,7 +21,7 @@ import {
   showsCharging,
   showsFuel,
 } from "./vehicle-config.js";
-import { VEHICLE_OPTIONS, getVehicle, vehicleNames } from "./vehicles/index.js";
+import { VEHICLE_OPTIONS, getVehicle } from "./vehicles/index.js";
 
 const OPEN_DOMAINS = ["binary_sensor", "sensor", "cover"];
 const LISTS = ["extra_entities", "buttons"];
@@ -79,7 +79,7 @@ function schemaFor({ type, transparent, plateStyle, vehicle, sources, tr, card }
     field(
       "car_model",
       { select: { mode: "dropdown", options: VEHICLE_OPTIONS } },
-      { helper: tr("car_model.helper", { vehicles: vehicleNames("or") }) }
+      { helper: tr("car_model.helper") }
     ),
     field("line_color", { color_rgb: {} }),
     toggle("background_transparent")

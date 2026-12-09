@@ -21,7 +21,7 @@ test("translations cover every label and help text, except shared unit names", (
 test("editor text fills placeholders and falls back to English", () => {
   assert.equal(editorText("de-DE", "section.tyres"), "Reifen");
   assert.equal(editorText("pt", "section.tyres"), "Tyres");
-  assert.equal(editorText("en", "car_model.helper", { vehicles: "A or B" }), "Top-down view drawn on the card. Choose A or B.");
+  assert.equal(editorText("en", "door_entity", { side: "Front left" }), "Front left door");
   assert.equal(editorText("en", "no_such.helper"), "");
   assert.equal(editorText("en", "option.pressure.psi"), "psi");
 });

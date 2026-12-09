@@ -1,0 +1,17 @@
+{
+  "plan": "src/vehicles/tesla-model-y-plan.js",
+  "vehicle": "src/vehicles/tesla-model-y.js",
+  "windows": {
+    "front-left": [[72, 471]],
+    "rear-left": [[75, 650]]
+  },
+  "doors": {
+    "front": [262, 517],
+    "rear": [523, 684]
+  },
+  "boot_points": "90,848 88,823 99,723 104,713 200,707 296,713 301,723 312,823 310,848 200,853",
+  "headlights": [[[61, 63]]],
+  "charge_port": [35, 747],
+  "wheels": [175, 684],
+  "bonnet": [[200, 123]]
+}

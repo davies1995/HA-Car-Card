@@ -1,0 +1,17 @@
+{
+  "plan": "src/vehicles/bmw-ix-plan.js",
+  "vehicle": "src/vehicles/bmw-ix.js",
+  "windows": {
+    "front-left": [[71, 484]],
+    "rear-left": [[74, 647]]
+  },
+  "doors": {
+    "front": [351, 522],
+    "rear": [528, 679]
+  },
+  "boot_points": "104,869 102,864 109,800 114,790 200,784 286,790 291,800 298,864 296,869 200,874",
+  "headlights": [[[57, 56]]],
+  "charge_port": [365, 709],
+  "wheels": [179, 695],
+  "bonnet": [[200, 135]]
+}

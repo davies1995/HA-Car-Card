@@ -1,0 +1,17 @@
+{
+  "plan": "src/vehicles/generic-hatchback-plan.js",
+  "vehicle": "src/vehicles/generic-hatchback.js",
+  "windows": {
+    "front-left": [[69, 442]],
+    "rear-left": [[72, 599]]
+  },
+  "doors": {
+    "front": [283, 479],
+    "rear": [485, 631]
+  },
+  "boot_points": "92,810 90,800 97,724 102,714 200,708 298,714 303,724 310,800 308,810 200,815",
+  "headlights": [[[59, 60]]],
+  "charge_port": [365, 666],
+  "wheels": [164, 660],
+  "bonnet": [[200, 118]]
+}

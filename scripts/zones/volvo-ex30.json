@@ -1,0 +1,17 @@
+{
+  "plan": "src/vehicles/volvo-ex30-plan.js",
+  "vehicle": "src/vehicles/volvo-ex30.js",
+  "windows": {
+    "front-left": [[71, 435]],
+    "rear-left": [[73, 593]]
+  },
+  "doors": {
+    "front": [301, 472],
+    "rear": [478, 624]
+  },
+  "boot_points": "104,798 102,801 109,755 114,745 200,739 286,745 291,755 298,801 296,798 200,803",
+  "headlights": [[[57, 57]]],
+  "charge_port": [35, 651],
+  "wheels": [159, 647],
+  "bonnet": [[200, 120]]
+}

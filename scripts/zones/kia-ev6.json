@@ -1,0 +1,17 @@
+{
+  "plan": "src/vehicles/kia-ev6-plan.js",
+  "vehicle": "src/vehicles/kia-ev6.js",
+  "windows": {
+    "front-left": [[72, 467]],
+    "rear-left": [[77, 616]]
+  },
+  "doors": {
+    "front": [314, 503],
+    "rear": [509, 646]
+  },
+  "boot_points": "106,853 104,845 111,762 116,752 200,746 284,752 289,762 296,845 294,853 200,858",
+  "headlights": [[[54, 73]]],
+  "charge_port": [365, 701],
+  "wheels": [172, 693],
+  "bonnet": [[200, 119]]
+}

@@ -1,0 +1,17 @@
+{
+  "plan": "src/vehicles/polestar-2-plan.js",
+  "vehicle": "src/vehicles/polestar-2.js",
+  "windows": {
+    "front-left": [[71, 465]],
+    "rear-left": [[74, 601]]
+  },
+  "doors": {
+    "front": [313, 501],
+    "rear": [507, 660]
+  },
+  "boot_points": "92,849 90,825 103,691 108,681 200,675 292,681 297,691 310,825 308,849 200,854",
+  "headlights": [[[60, 61]]],
+  "charge_port": [35, 731],
+  "wheels": [181, 678],
+  "bonnet": [[200, 123]]
+}

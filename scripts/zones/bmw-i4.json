@@ -1,0 +1,18 @@
+{
+  "plan": "src/vehicles/bmw-i4-plan.js",
+  "vehicle": "src/vehicles/bmw-i4.js",
+  "windows": {
+    "front-left": [[73, 503]],
+    "rear-left": [[76, 644]]
+  },
+  "doors": {
+    "front": [360, 534],
+    "rear": [540, 739]
+  },
+  "boot_points": "96,889 94,864 105,715 110,705 200,699 290,705 295,715 306,864 304,889 200,894",
+  "headlights": [[[51, 58]]],
+  "charge_port": [365, 744],
+  "wheels": [186, 707],
+  "bonnet": [[200, 159]],
+  "sunroof": [[159, 495]]
+}

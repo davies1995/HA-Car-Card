@@ -4,13 +4,41 @@
   <img src="https://raw.githubusercontent.com/davies1995/HA-Car-Card/main/icon.png" alt="Car Info Card icon" width="128" height="128">
 </p>
 
-A Home Assistant Lovelace card that shows a top-down plan of a vehicle. VW ID.3, Tesla Model 3, BMW 3 Series, and smart forfour use those line drawings, with doors, windows, the boot, and headlights highlighted in place. Windows turn red when they are down, and the boot is highlighted when it is open. The card also shows battery state of charge, mileage, and range, and can convert mileage and range between miles and kilometres.
+A Home Assistant Lovelace card that shows a top-down plan of a vehicle, drawn as line art with doors, windows, the boot, and headlights highlighted in place. Windows turn red when they are down, and the boot is highlighted when it is open. The card also shows battery state of charge, mileage, and range, and can convert mileage and range between miles and kilometres.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/davies1995/HA-Car-Card/main/docs/screenshot.png" alt="The card in a light theme with a fault code, open doors and windows, tyre pressures, and charging, and in a dark theme in German" width="570">
 </p>
 
-Choose the plan in the card settings. The Model 3 charge port is on the left rear. The 3 Series charge port is on the front left. The forfour charge port is on the right rear.
+Choose the plan in the card settings. For a car not in the list, pick the generic shape closest to it.
+
+| Plan | `car_model` | Charge port |
+| --- | --- | --- |
+| VW ID.3 | `vw-id3` | Right rear |
+| BMW 3 Series | `bmw-3-series` | Front left |
+| BMW i4 | `bmw-i4` | Right rear |
+| BMW iX | `bmw-ix` | Right rear |
+| Ford Mustang Mach-E | `ford-mustang-mach-e` | Front left |
+| Hyundai Ioniq 5 | `hyundai-ioniq-5` | Right rear |
+| Kia EV6 | `kia-ev6` | Right rear |
+| MG4 | `mg4` | Left rear |
+| Nissan Leaf | `nissan-leaf` | In the nose, shown at the front right |
+| Polestar 2 | `polestar-2` | Left rear |
+| Renault Megane E-Tech | `renault-megane-e-tech` | Front right |
+| Renault Zoe | `renault-zoe` | In the nose, shown at the front right |
+| Skoda Enyaq | `skoda-enyaq` | Right rear |
+| smart forfour | `smart-forfour` | Right rear |
+| Tesla Model 3 | `tesla-model-3` | Left rear |
+| Tesla Model Y | `tesla-model-y` | Left rear |
+| Volvo EX30 | `volvo-ex30` | Left rear |
+| Volvo XC40 | `volvo-xc40` | Left rear |
+| VW ID.4 | `vw-id4` | Right rear |
+| Generic hatchback | `generic-hatchback` | Right rear |
+| Generic saloon | `generic-saloon` | Right rear |
+| Generic estate | `generic-estate` | Right rear |
+| Generic SUV | `generic-suv` | Right rear |
+
+Sunroof zones are drawn on the plans with an opening roof: VW ID.3, VW ID.4, Skoda Enyaq, BMW i4, and Volvo XC40.
 
 ## Features
 
@@ -205,7 +233,7 @@ The charge connector is shown for an EV or hybrid while the cable entity is conn
 | `plate_country` | Letters in the EU plate's blue band, such as `D`. Defaults to `EU`. |
 | `plate_green_flash` | EV only, on `uk` and `uk-front` plates. Shows the green band of a UK zero-emission plate instead of the blue one. |
 | `vehicle_type` | `ice`, `ev`, or `hybrid`. Defaults to `ev`. |
-| `car_model` | Plan to draw. `vw-id3`, `tesla-model-3`, `bmw-3-series`, or `smart-forfour`. Defaults to `vw-id3`. |
+| `car_model` | Plan to draw: one of the ids in the table at the top, such as `vw-id3`, `tesla-model-y`, or `generic-suv`. Defaults to `vw-id3`. |
 | `front_left_door_entity` | Front left door. Also `front_right`, `rear_left`, and `rear_right`. |
 | `front_left_window_entity` | Front left window. Also the other three side windows. |
 | `boot_entity` | Boot or tailgate. |
@@ -304,7 +332,7 @@ pip install -r scripts/requirements.txt
 
 4. Run `npm test`, then `npm run build`.
 
-After changing a drawing, store it again with `python3 scripts/plans.py render art/my-car.svg src/vehicles/my-car-plan.js` (or `encode` for a PNG), then run `zones --write` again. `python3 scripts/plans.py check` fails if any vehicle's zones differ from its spec, and CI runs it on every push. The VW ID.3 and smart forfour drawings are in `art/`.
+After changing a drawing, store it again with `python3 scripts/plans.py render art/my-car.svg src/vehicles/my-car-plan.js` (or `encode` for a PNG), then run `zones --write` again. `python3 scripts/plans.py check` fails if any vehicle's zones differ from its spec, and CI runs it on every push. The SVG drawings are in `art/`. Every plan except the ID.3, Model 3, 3 Series, and forfour is drawn by `scripts/lineart/draw.py` from the proportions in `scripts/lineart/cars.py`, which also writes its zone spec; to adjust one, change its entry, run `python3 scripts/lineart/draw.py <id>`, then `render` and `zones --write` as above.
 
 ## Releasing
 

@@ -26,7 +26,7 @@ import {
   unitFromState,
   unitLabel,
 } from "./vehicle-config.js";
-import { DEFAULT_VEHICLE, getVehicle, vehicleNames } from "./vehicles/index.js";
+import { DEFAULT_VEHICLE, VEHICLES, getVehicle } from "./vehicles/index.js";
 import { renderPlan } from "./vehicles/plan.js";
 import { contrastColor, cssColor, planBackground } from "./color.js";
 import { recolorPlan } from "./recolor-plan.js";
@@ -923,7 +923,7 @@ if (!window.customCards.some((card) => card.type === "car-info-card")) {
     type: "car-info-card",
     name: "Car Info Card",
     preview: true,
-    description: `Top-down vehicle plan for ICE, EV, and hybrid vehicles, including a ${vehicleNames("and")}.`,
+    description: `Top-down vehicle plan for ICE, EV, and hybrid vehicles, with ${VEHICLES.length} car plans and generic shapes.`,
     documentationURL: "https://github.com/davies1995/HA-Car-Card",
   });
 }

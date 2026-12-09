@@ -1,0 +1,18 @@
+{
+  "plan": "src/vehicles/skoda-enyaq-plan.js",
+  "vehicle": "src/vehicles/skoda-enyaq.js",
+  "windows": {
+    "front-left": [[68, 462]],
+    "rear-left": [[70, 598]]
+  },
+  "doors": {
+    "front": [296, 500],
+    "rear": [506, 626]
+  },
+  "boot_points": "90,852 88,845 95,799 100,789 200,783 300,789 305,799 312,845 310,852 200,857",
+  "headlights": [[[60, 53]]],
+  "charge_port": [365, 697],
+  "wheels": [181, 678],
+  "bonnet": [[200, 113]],
+  "sunroof": [[154, 496]]
+}

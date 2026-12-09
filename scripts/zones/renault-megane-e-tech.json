@@ -1,0 +1,17 @@
+{
+  "plan": "src/vehicles/renault-megane-e-tech-plan.js",
+  "vehicle": "src/vehicles/renault-megane-e-tech.js",
+  "windows": {
+    "front-left": [[70, 449]],
+    "rear-left": [[73, 582]]
+  },
+  "doors": {
+    "front": [317, 490],
+    "rear": [496, 666]
+  },
+  "boot_points": "106,823 104,825 109,789 114,779 200,773 286,779 291,789 296,825 294,823 200,828",
+  "headlights": [[[50, 66]]],
+  "charge_port": [365, 156],
+  "wheels": [158, 672],
+  "bonnet": [[200, 128]]
+}

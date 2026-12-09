@@ -1,0 +1,17 @@
+{
+  "plan": "src/vehicles/renault-zoe-plan.js",
+  "vehicle": "src/vehicles/renault-zoe.js",
+  "windows": {
+    "front-left": [[71, 424]],
+    "rear-left": [[74, 564]]
+  },
+  "doors": {
+    "front": [244, 469],
+    "rear": [475, 619]
+  },
+  "boot_points": "96,785 94,765 101,691 106,681 200,675 294,681 299,691 306,765 304,785 200,790",
+  "headlights": [[[69, 68]]],
+  "charge_port": [365, 51],
+  "wheels": [156, 645],
+  "bonnet": [[194, 82]]
+}

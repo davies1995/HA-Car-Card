@@ -1,0 +1,17 @@
+{
+  "plan": "src/vehicles/mg4-plan.js",
+  "vehicle": "src/vehicles/mg4.js",
+  "windows": {
+    "front-left": [[70, 445]],
+    "rear-left": [[73, 601]]
+  },
+  "doors": {
+    "front": [288, 482],
+    "rear": [488, 632]
+  },
+  "boot_points": "94,806 92,799 99,748 104,738 200,732 296,738 301,748 308,799 306,806 200,811",
+  "headlights": [[[52, 75]]],
+  "charge_port": [35, 675],
+  "wheels": [159, 657],
+  "bonnet": [[200, 122]]
+}

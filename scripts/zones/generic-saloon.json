@@ -1,0 +1,17 @@
+{
+  "plan": "src/vehicles/generic-saloon-plan.js",
+  "vehicle": "src/vehicles/generic-saloon.js",
+  "windows": {
+    "front-left": [[72, 486]],
+    "rear-left": [[74, 623]]
+  },
+  "doors": {
+    "front": [342, 521],
+    "rear": [527, 652]
+  },
+  "boot_points": "88,889 86,754 90,739 200,743 310,739 314,754 312,889 200,894",
+  "headlights": [[[56, 56]]],
+  "charge_port": [365, 726],
+  "wheels": [183, 712],
+  "bonnet": [[200, 149]]
+}

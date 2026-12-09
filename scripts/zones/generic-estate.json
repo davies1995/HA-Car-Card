@@ -1,0 +1,17 @@
+{
+  "plan": "src/vehicles/generic-estate-plan.js",
+  "vehicle": "src/vehicles/generic-estate.js",
+  "windows": {
+    "front-left": [[71, 491]],
+    "rear-left": [[72, 645]]
+  },
+  "doors": {
+    "front": [346, 526],
+    "rear": [532, 676]
+  },
+  "boot_points": "92,900 90,894 97,828 102,818 200,812 298,818 303,828 310,894 308,900 200,905",
+  "headlights": [[[56, 56]]],
+  "charge_port": [365, 751],
+  "wheels": [188, 714],
+  "bonnet": [[200, 150]]
+}

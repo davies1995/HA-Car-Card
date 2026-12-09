@@ -1,0 +1,17 @@
+{
+  "plan": "src/vehicles/nissan-leaf-plan.js",
+  "vehicle": "src/vehicles/nissan-leaf.js",
+  "windows": {
+    "front-left": [[70, 486]],
+    "rear-left": [[72, 623]]
+  },
+  "doors": {
+    "front": [325, 524],
+    "rear": [530, 651]
+  },
+  "boot_points": "94,859 92,855 99,779 104,769 200,763 296,769 301,779 308,855 306,859 200,864",
+  "headlights": [[[62, 66]]],
+  "charge_port": [365, 62],
+  "wheels": [180, 690],
+  "bonnet": [[194, 125]]
+}

@@ -1,0 +1,18 @@
+{
+  "plan": "src/vehicles/vw-id4-plan.js",
+  "vehicle": "src/vehicles/vw-id4.js",
+  "windows": {
+    "front-left": [[69, 461]],
+    "rear-left": [[72, 597]]
+  },
+  "doors": {
+    "front": [287, 496],
+    "rear": [502, 626]
+  },
+  "boot_points": "92,854 90,852 97,799 102,789 200,783 298,789 303,799 310,852 308,854 200,859",
+  "headlights": [[[57, 58]]],
+  "charge_port": [365, 681],
+  "wheels": [177, 683],
+  "bonnet": [[200, 116]],
+  "sunroof": [[155, 526]]
+}
