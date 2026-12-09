@@ -144,7 +144,7 @@ const EN = {
   "extra_entities.helper":
     "Any other sensors to show in boxes under mileage and range, such as outside temperature, 12V battery, or efficiency. Names, icons, and units can be set in YAML.",
 
-  "section.location": "Location and reminders",
+  "section.location": "Location",
   location_entity: "Location",
   "location_entity.helper": "A device tracker or person. Shows Home, the zone's name, or Away.",
   away_warning: "Warn when unlocked or open away from home",
@@ -186,6 +186,19 @@ const EN = {
   "option.pressure.bar": "bar",
   "option.pressure.psi": "psi",
   "option.pressure.kpa": "kPa",
+  "section.reminders": "Service and MOT",
+  "mot_lookup.button": "Look up MOT date",
+  "mot_lookup.busy": "Looking up…",
+  "mot_lookup.ready": "Fills in the MOT date from the DVLA, for {registration}.",
+  "mot_lookup.no_registration": "Enter the car registration under Vehicle to look up the MOT date.",
+  "mot_lookup.no_action": "Set up the DVLA lookup in Home Assistant first: see \"Looking up the MOT date\" in the card's README.",
+  "mot_lookup.found": "MOT expires {date}. The MOT date is set to it.",
+  "mot_lookup.no_date": "The DVLA has no MOT expiry date for {registration} ({status}). A car under three years old has not had its first MOT.",
+  "mot_lookup.not_found": "The DVLA has no vehicle with registration {registration}.",
+  "mot_lookup.invalid": "The DVLA did not accept {registration} as a registration.",
+  "mot_lookup.key": "The DVLA rejected the API key. Check dvla_api_key in secrets.yaml.",
+  "mot_lookup.limit": "Too many lookups. Try again in a minute.",
+  "mot_lookup.failed": "The lookup failed: {detail}",
 };
 
 const DE = {
@@ -313,7 +326,7 @@ const DE = {
   extra_entities: "Weitere Entitäten",
   "extra_entities.helper":
     "Weitere Sensoren in Kästen unter Kilometerstand und Reichweite, etwa Außentemperatur, 12-V-Batterie oder Verbrauch. Namen, Symbole und Einheiten in YAML.",
-  "section.location": "Standort und Erinnerungen",
+  "section.location": "Standort",
   location_entity: "Standort",
   "location_entity.helper": "Ein Device Tracker oder eine Person. Zeigt Zuhause, den Zonennamen oder Unterwegs.",
   away_warning: "Warnen, wenn unterwegs offen oder entriegelt",
@@ -350,6 +363,19 @@ const DE = {
   "option.layout.auto": "Nebeneinander, wenn breit",
   "option.layout.no_plan": "Ohne Ansicht",
   "option.pressure.reported": "Wie von der Entität gemeldet",
+  "section.reminders": "Service und HU",
+  "mot_lookup.button": "HU-Datum abrufen",
+  "mot_lookup.busy": "Wird abgerufen…",
+  "mot_lookup.ready": "Trägt das HU-Datum von der DVLA ein, für {registration}.",
+  "mot_lookup.no_registration": "Gib unter Fahrzeug das Kennzeichen ein, um das HU-Datum abzurufen.",
+  "mot_lookup.no_action": "Richte zuerst die DVLA-Abfrage in Home Assistant ein: siehe \"Looking up the MOT date\" in der README der Karte.",
+  "mot_lookup.found": "Die HU läuft am {date} ab. Das HU-Datum ist darauf gesetzt.",
+  "mot_lookup.no_date": "Die DVLA hat kein HU-Ablaufdatum für {registration} ({status}). Ein Auto unter drei Jahren hatte noch keine HU.",
+  "mot_lookup.not_found": "Die DVLA kennt kein Fahrzeug mit dem Kennzeichen {registration}.",
+  "mot_lookup.invalid": "Die DVLA hat {registration} nicht als Kennzeichen akzeptiert.",
+  "mot_lookup.key": "Die DVLA hat den API-Schlüssel abgelehnt. Prüfe dvla_api_key in secrets.yaml.",
+  "mot_lookup.limit": "Zu viele Abfragen. Versuche es in einer Minute erneut.",
+  "mot_lookup.failed": "Die Abfrage ist fehlgeschlagen: {detail}",
 };
 
 const FR = {
@@ -477,7 +503,7 @@ const FR = {
   extra_entities: "Entités supplémentaires",
   "extra_entities.helper":
     "D’autres capteurs dans des cases sous le kilométrage et l’autonomie, comme la température extérieure, la batterie 12 V ou la consommation. Noms, icônes et unités en YAML.",
-  "section.location": "Position et rappels",
+  "section.location": "Position",
   location_entity: "Position",
   "location_entity.helper": "Un traqueur ou une personne. Affiche Domicile, le nom de la zone ou Absent.",
   away_warning: "Avertir si ouvert ou déverrouillé hors du domicile",
@@ -514,6 +540,19 @@ const FR = {
   "option.layout.auto": "Côte à côte si large",
   "option.layout.no_plan": "Sans la vue",
   "option.pressure.reported": "Comme indiqué par l’entité",
+  "section.reminders": "Entretien et contrôle technique",
+  "mot_lookup.button": "Rechercher la date du contrôle technique",
+  "mot_lookup.busy": "Recherche…",
+  "mot_lookup.ready": "Remplit la date du contrôle technique depuis la DVLA, pour {registration}.",
+  "mot_lookup.no_registration": "Saisissez l'immatriculation sous Véhicule pour rechercher la date du contrôle technique.",
+  "mot_lookup.no_action": "Configurez d'abord la recherche DVLA dans Home Assistant : voir \"Looking up the MOT date\" dans le README de la carte.",
+  "mot_lookup.found": "Le contrôle technique expire le {date}. La date du contrôle technique est réglée sur celle-ci.",
+  "mot_lookup.no_date": "La DVLA n'a pas de date d'échéance du contrôle technique pour {registration} ({status}). Une voiture de moins de trois ans n'a pas encore passé son premier contrôle technique.",
+  "mot_lookup.not_found": "La DVLA n'a aucun véhicule immatriculé {registration}.",
+  "mot_lookup.invalid": "La DVLA n'a pas accepté {registration} comme immatriculation.",
+  "mot_lookup.key": "La DVLA a refusé la clé d'API. Vérifiez dvla_api_key dans secrets.yaml.",
+  "mot_lookup.limit": "Trop de recherches. Réessayez dans une minute.",
+  "mot_lookup.failed": "La recherche a échoué : {detail}",
 };
 
 const NL = {
@@ -641,7 +680,7 @@ const NL = {
   extra_entities: "Extra entiteiten",
   "extra_entities.helper":
     "Andere sensoren in vakken onder kilometerstand en bereik, zoals buitentemperatuur, 12V-accu of verbruik. Namen, pictogrammen en eenheden in YAML.",
-  "section.location": "Locatie en herinneringen",
+  "section.location": "Locatie",
   location_entity: "Locatie",
   "location_entity.helper": "Een apparaattracker of persoon. Toont Thuis, de zonenaam of Weg.",
   away_warning: "Waarschuwen bij open of ontgrendeld buitenshuis",
@@ -678,6 +717,19 @@ const NL = {
   "option.layout.auto": "Naast elkaar als breed",
   "option.layout.no_plan": "Zonder weergave",
   "option.pressure.reported": "Zoals de entiteit meldt",
+  "section.reminders": "Onderhoud en APK",
+  "mot_lookup.button": "APK-datum opzoeken",
+  "mot_lookup.busy": "Opzoeken…",
+  "mot_lookup.ready": "Vult de APK-datum in vanuit de DVLA, voor {registration}.",
+  "mot_lookup.no_registration": "Vul onder Voertuig het kenteken in om de APK-datum op te zoeken.",
+  "mot_lookup.no_action": "Stel eerst de DVLA-opzoeking in Home Assistant in: zie \"Looking up the MOT date\" in de README van de kaart.",
+  "mot_lookup.found": "De APK verloopt op {date}. De APK-datum is daarop ingesteld.",
+  "mot_lookup.no_date": "De DVLA heeft geen APK-vervaldatum voor {registration} ({status}). Een auto jonger dan drie jaar heeft nog geen eerste APK gehad.",
+  "mot_lookup.not_found": "De DVLA kent geen voertuig met kenteken {registration}.",
+  "mot_lookup.invalid": "De DVLA accepteerde {registration} niet als kenteken.",
+  "mot_lookup.key": "De DVLA heeft de API-sleutel geweigerd. Controleer dvla_api_key in secrets.yaml.",
+  "mot_lookup.limit": "Te veel opzoekingen. Probeer het over een minuut opnieuw.",
+  "mot_lookup.failed": "Het opzoeken is mislukt: {detail}",
 };
 
 const ES = {
@@ -805,7 +857,7 @@ const ES = {
   extra_entities: "Entidades adicionales",
   "extra_entities.helper":
     "Otros sensores en recuadros bajo el kilometraje y la autonomía, como temperatura exterior, batería de 12 V o consumo. Nombres, iconos y unidades en YAML.",
-  "section.location": "Ubicación y recordatorios",
+  "section.location": "Ubicación",
   location_entity: "Ubicación",
   "location_entity.helper": "Un rastreador o una persona. Muestra Casa, el nombre de la zona o Fuera.",
   away_warning: "Avisar si queda abierto o desbloqueado fuera de casa",
@@ -842,6 +894,19 @@ const ES = {
   "option.layout.auto": "Lado a lado si es ancho",
   "option.layout.no_plan": "Sin la vista",
   "option.pressure.reported": "Como indica la entidad",
+  "section.reminders": "Mantenimiento e ITV",
+  "mot_lookup.button": "Consultar la fecha de la ITV",
+  "mot_lookup.busy": "Consultando…",
+  "mot_lookup.ready": "Rellena la fecha de la ITV desde la DVLA, para {registration}.",
+  "mot_lookup.no_registration": "Introduce la matrícula en Vehículo para consultar la fecha de la ITV.",
+  "mot_lookup.no_action": "Configura primero la consulta a la DVLA en Home Assistant: consulta \"Looking up the MOT date\" en el README de la tarjeta.",
+  "mot_lookup.found": "La ITV caduca el {date}. La fecha de la ITV se ha fijado en ella.",
+  "mot_lookup.no_date": "La DVLA no tiene fecha de caducidad de la ITV para {registration} ({status}). Un coche de menos de tres años aún no ha pasado su primera ITV.",
+  "mot_lookup.not_found": "La DVLA no tiene ningún vehículo con la matrícula {registration}.",
+  "mot_lookup.invalid": "La DVLA no aceptó {registration} como matrícula.",
+  "mot_lookup.key": "La DVLA rechazó la clave de API. Revisa dvla_api_key en secrets.yaml.",
+  "mot_lookup.limit": "Demasiadas consultas. Inténtalo de nuevo en un minuto.",
+  "mot_lookup.failed": "La consulta ha fallado: {detail}",
 };
 
 export const EDITOR_LANGUAGES = { en: EN, de: DE, fr: FR, nl: NL, es: ES };

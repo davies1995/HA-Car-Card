@@ -59,7 +59,7 @@ Sunroof zones are drawn on the plans with an opening roof: VW ID.3, VW ID.4, Sko
 - Tyre pressures beside each wheel on the plan, red when below a minimum you set
 - Charging details under the battery: power, time to full or finish time, and the charge limit marked on the bar
 - Tap and hold actions on the padlock (such as hold to lock, with confirmation) and a climate button
-- Home or away, and service and MOT reminders that turn amber when due soon and red when overdue
+- Home or away, and service and MOT reminders that turn amber when due soon and red when overdue, with the MOT date looked up from the registration if you like
 - "Updated 5 minutes ago", in amber once the data is older than you allow; unavailable zones turn grey
 - Lines follow your theme's text colour, so the plan shows on dark themes
 - Your Home Assistant language (English, German, French, Dutch, Spanish) and number format
@@ -95,6 +95,35 @@ HACS downloads `car-info-card.js` from the latest GitHub release. Publishing a r
 1. Copy `dist/car-info-card.js` to `config/www/community/HA-Car-Card/car-info-card.js`.
 2. In **Settings → Dashboards → Resources → Add resource**, use `/local/community/HA-Car-Card/car-info-card.js` as a JavaScript module.
 3. Reload the browser.
+
+### Looking up the MOT date (optional, UK only)
+
+The card's settings can fill in the MOT date from the registration on the card, using the DVLA's free Vehicle Enquiry Service. The lookup runs in Home Assistant, so the DVLA API key stays on your server and is never sent to the browser or saved in the dashboard. Set it up once:
+
+1. Ask the DVLA for an API key at [register-for-ves.driver-vehicle-licensing.api.gov.uk](https://register-for-ves.driver-vehicle-licensing.api.gov.uk). They email it to you.
+2. Add the key to `secrets.yaml` in your Home Assistant config folder:
+
+   ```yaml
+   dvla_api_key: "your-key-here"
+   ```
+
+3. Add this to `configuration.yaml`:
+
+   ```yaml
+   rest_command:
+     dvla_vehicle_enquiry:
+       url: https://driver-vehicle-licensing.api.gov.uk/vehicle-enquiry/v1/vehicles
+       method: post
+       headers:
+         x-api-key: !secret dvla_api_key
+         accept: application/json
+       content_type: application/json
+       payload: '{"registrationNumber": "{{ registration }}"}'
+   ```
+
+4. Restart Home Assistant.
+
+Then, in the card's settings, enter the registration under **Vehicle**, open **Service and MOT**, and press **Look up MOT date**. The card asks the DVLA for the MOT expiry date and sets it as the MOT date. It is a fixed date, so look it up again after the car's next MOT. A car under three years old has no MOT date yet. To give the command another name, set `mot_lookup_action` to it, such as `rest_command.my_dvla`.
 
 ## Usage
 
@@ -268,7 +297,8 @@ The charge connector is shown for an EV or hybrid while the cable entity is conn
 | `service_entity` | Date, days, or distance until the next service, or a binary sensor that is on when due. Amber within 30 days or 1,000 distance units, red when overdue. |
 | `mot_entity` | The MOT expiry date or days left, shown the same way. |
 | `service_date` | The date the next service is due, as `YYYY-MM-DD`, instead of an entity. The editor has a date picker for it. |
-| `mot_date` | The MOT due date, as `YYYY-MM-DD`, instead of an entity. |
+| `mot_date` | The MOT due date, as `YYYY-MM-DD`, instead of an entity. The card settings can look it up from the registration: see [Looking up the MOT date](#looking-up-the-mot-date-optional-uk-only). |
+| `mot_lookup_action` | The Home Assistant action the MOT lookup calls. Defaults to `rest_command.dvla_vehicle_enquiry`. |
 | `service_source` | `entity` or `date`: which of the two to use. Only needed when both are set; otherwise the card uses whichever is filled in. Also `mot_source`. |
 | `battery_entity` | EV and hybrid only. Battery state of charge, usually a percentage. |
 | `mileage_entity` | Odometer. |

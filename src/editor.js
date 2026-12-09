@@ -1,6 +1,7 @@
 import { LitElement, html, css } from "lit";
 import { cssColor } from "./color.js";
 import { dueSource } from "./readings.js";
+import { lookUpMot, normaliseRegistration } from "./mot-lookup.js";
 import { localize } from "./localize.js";
 import { editorText } from "./editor-strings.js";
 import {
@@ -64,7 +65,7 @@ function schemaFor({ type, transparent, plateStyle, vehicle, sources, tr, card }
   const toggle = (name) => field(name, { boolean: {} });
   const action = (name) => field(name, { ui_action: {} });
   const number = (name, options) => field(name, { number: { mode: "box", ...options } });
-  const section = (key, schema) => ({ type: "expandable", name: "", flatten: true, title: tr(`section.${key}`), schema });
+  const section = (key, schema) => ({ type: "expandable", name: "", flatten: true, title: tr(`section.${key}`), section: key, schema });
   const side = (id) => card(`side.${id}`);
 
   const vehicleFields = [
@@ -169,9 +170,8 @@ function schemaFor({ type, transparent, plateStyle, vehicle, sources, tr, card }
     section("location", [
       entity("location_entity", ["device_tracker", "person", "sensor"]),
       toggle("away_warning"),
-      ...reminder("service", sources.service),
-      ...reminder("mot", sources.mot),
     ]),
+    section("reminders", [...reminder("service", sources.service), ...reminder("mot", sources.mot)]),
     section("updated", [
       toggle("show_last_updated"),
       entity("last_updated_entity", null),
@@ -186,6 +186,7 @@ export class CarInfoCardEditor extends LitElement {
     return {
       hass: { attribute: false },
       _config: { attribute: false },
+      _lookup: { state: true },
     };
   }
 
@@ -217,7 +218,11 @@ export class CarInfoCardEditor extends LitElement {
     if (!this._config || !this.hass || !ev.detail?.value) return;
 
     const value = ev.detail.value;
-    const newConfig = { ...this._config, ...value };
+    this._commit({ ...this._config, ...value }, value);
+  }
+
+  /** Tidies a changed config, then hands it to Home Assistant if it differs from the current one. */
+  _commit(newConfig, value = {}) {
     for (const key of LISTS) {
       if (Array.isArray(value[key])) newConfig[key] = this._mergeList(key, value[key]);
     }
@@ -256,6 +261,7 @@ export class CarInfoCardEditor extends LitElement {
     if (!this.hass || !this._config) {
       return html``;
     }
+    const tr = (key, values) => editorText(this.hass.locale?.language || this.hass.language, key, values);
 
     const language = this.hass.locale?.language || this.hass.language;
     const data = {
@@ -282,19 +288,57 @@ export class CarInfoCardEditor extends LitElement {
       plateStyle: data.plate_style,
       vehicle: getVehicle(data.car_model),
       sources: { service: data.service_source, mot: data.mot_source },
-      tr: (key, values) => editorText(language, key, values),
+      tr,
       card: (key, values) => localize(language, key, values),
     });
-    return html`
+    // The MOT lookup sits under the service and MOT section, so the form is split around it.
+    const split = schema.findIndex((group) => group.section === "reminders") + 1;
+    const form = (part) => html`
       <ha-form
         .hass=${this.hass}
         .data=${data}
-        .schema=${schema}
+        .schema=${part}
         .computeLabel=${this._computeLabel}
         .computeHelper=${this._computeHelper}
         @value-changed=${this._valueChanged}
       ></ha-form>
     `;
+    return html`${form(schema.slice(0, split))}${this._renderLookup(tr)}${form(schema.slice(split))}`;
+  }
+
+  _renderLookup(tr) {
+    const registration = normaliseRegistration(this._config.car_registration);
+    const lookup = this._lookup;
+    const message = lookup?.message ?? (registration ? tr("mot_lookup.ready", { registration }) : tr("mot_lookup.no_registration"));
+    return html`
+      <div class="lookup">
+        <button type="button" ?disabled=${!registration || lookup?.busy} @click=${() => this._lookUpMot(tr)}>
+          <ha-icon icon="mdi:card-search-outline"></ha-icon>
+          ${lookup?.busy ? tr("mot_lookup.busy") : tr("mot_lookup.button")}
+        </button>
+        <div class="lookup-message ${lookup?.tone ?? ""}" role="status">${message}</div>
+      </div>
+    `;
+  }
+
+  /** Looks up the MOT expiry date for the card's registration and sets it as the MOT date. */
+  async _lookUpMot(tr) {
+    const registration = normaliseRegistration(this._config.car_registration);
+    this._lookup = { busy: true, message: tr("mot_lookup.busy") };
+    const result = await lookUpMot(this.hass, this._config);
+    if (result.date) {
+      const language = this.hass.locale?.language || this.hass.language;
+      const shown = new Date(`${result.date}T00:00:00`).toLocaleDateString(language || undefined, {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      });
+      this._commit({ ...this._config, mot_date: result.date, mot_source: "date" });
+      this._lookup = { tone: "ok", message: tr("mot_lookup.found", { date: shown }) };
+      return;
+    }
+    const values = { registration, status: result.motStatus || "?", detail: result.detail || "" };
+    this._lookup = { tone: "error", message: tr(`mot_lookup.${result.error}`, values) };
   }
 
   static styles = css`
@@ -305,6 +349,60 @@ export class CarInfoCardEditor extends LitElement {
     ha-form {
       display: block;
       padding: 16px;
+    }
+
+    ha-form:first-of-type {
+      padding-bottom: 0;
+    }
+
+    ha-form:last-of-type {
+      padding-top: 0;
+    }
+
+    .lookup {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      padding: 8px 16px;
+    }
+
+    .lookup button {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border: 1px solid var(--primary-color, #03a9f4);
+      border-radius: 18px;
+      background: none;
+      color: var(--primary-color, #03a9f4);
+      font: inherit;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .lookup button:disabled {
+      border-color: var(--disabled-text-color, #bdbdbd);
+      color: var(--disabled-text-color, #bdbdbd);
+      cursor: default;
+    }
+
+    .lookup ha-icon {
+      --mdc-icon-size: 18px;
+    }
+
+    .lookup-message {
+      flex: 1 1 200px;
+      color: var(--secondary-text-color, #727272);
+      font-size: 0.875em;
+    }
+
+    .lookup-message.ok {
+      color: var(--success-color, #43a047);
+    }
+
+    .lookup-message.error {
+      color: var(--error-color, #db4437);
     }
   `;
 }
