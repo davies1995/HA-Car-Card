@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="400" height="860" viewBox="0 0 400 860">
+  <!-- Top-down plan of a VW ID.3, front at the top, 4262 x 1809 mm. Source for src/vehicles/vw-id3-plan.js. -->
+  <g fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Body outline -->
+    <path d="M200,28 C140,28 94,31 68,41 C46,50 35,70 33,102 C31,140 31,180 32,220 L31,600 C31,670 32,740 35,780 C38,808 54,822 86,826 C122,830 162,831 200,831 C238,831 278,830 314,826 C346,822 362,808 365,780 C368,740 369,670 369,600 L368,220 C369,180 369,140 367,102 C365,70 354,50 332,41 C306,31 260,28 200,28 Z"/>
+
+    <!-- Light bar across the nose and the VW badge -->
+    <path d="M96,58 C140,48 260,48 304,58" stroke-width="2.5"/>
+    <path d="M100,66 C144,57 256,57 300,66" stroke-width="2"/>
+    <circle cx="200" cy="40" r="9" stroke-width="2.5"/>
+    <path d="M194,35 L198,45 L200,39 L202,45 L206,35" stroke-width="1.5"/>
+
+    <!-- Cowl -->
+    <path d="M70,196 C130,176 270,176 330,196" stroke-width="2"/>
+
+    <!-- Windscreen: dark frame and glass -->
+    <path d="M68,210 C120,180 280,180 332,210 C338,214 339,220 337,228 L312,354 C310,360 306,362 300,362 L100,362 C94,362 90,360 88,354 L63,228 C61,220 62,214 68,210 Z"/>
+    <path d="M84,224 C130,198 270,198 316,224 C320,227 321,231 320,236 L299,342 C298,346 295,348 290,348 L226,348 L220,336 L180,336 L174,348 L110,348 C105,348 102,346 101,342 L80,236 C79,231 80,227 84,224 Z" stroke-width="2"/>
+
+    <!-- Dark roof panel -->
+    <path d="M92,362 L308,362 C311,450 311,540 306,608 C240,614 160,614 94,608 C89,540 89,450 92,362 Z" stroke-width="2.5"/>
+    <path d="M102,372 L298,372 C301,450 301,536 297,598 C238,603 162,603 103,598 C99,536 99,450 102,372 Z" stroke-width="1.5"/>
+
+    <!-- Roof end and shark-fin aerial on the C-pillar band -->
+    <path d="M190,628 C192,620 208,620 210,628 L208,650 C204,654 196,654 192,650 Z" stroke-width="2"/>
+
+    <!-- Rear window, with the wiper -->
+    <path d="M86,680 C150,672 250,672 314,680 C320,681 322,685 321,690 L314,760 C250,768 150,768 86,760 L79,690 C78,685 80,681 86,680 Z" stroke-width="2.5"/>
+    <path d="M200,690 L200,752" stroke-width="2"/>
+
+    <!-- Tailgate and rear bumper -->
+    <path d="M70,772 C140,782 260,782 330,772" stroke-width="2.5"/>
+    <path d="M150,800 L250,800" stroke-width="2"/>
+    <path d="M70,812 C140,820 260,820 330,812" stroke-width="2"/>
+  </g>
+
+  <!-- Left side; the right side is its mirror image -->
+  <g id="side" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Headlight, wrapping the front corner -->
+    <path d="M36,106 C37,80 48,60 70,50 C84,44 100,44 110,50 C112,54 110,58 104,60 C86,62 70,68 58,80 C50,88 45,98 42,110 C40,112 37,110 36,106 Z"/>
+    <path d="M46,94 C54,76 68,64 88,56" stroke-width="1.5"/>
+    <!-- Bonnet crease -->
+    <path d="M98,74 C90,110 80,150 72,192" stroke-width="2"/>
+    <!-- Front wing to A pillar -->
+    <path d="M40,104 C44,140 50,180 60,214" stroke-width="2"/>
+    <!-- Shoulder line -->
+    <path d="M44,214 C46,360 46,560 46,760" stroke-width="2"/>
+    <!-- Side glass: front door, rear door, rear quarter -->
+    <path d="M54,236 C62,244 68,256 72,268 L84,456 L60,456 C56,380 54,300 54,236 Z" stroke-width="2.5"/>
+    <path d="M60,476 L86,476 L90,608 L64,612 C62,560 61,520 60,476 Z" stroke-width="2.5"/>
+    <path d="M65,624 L91,620 L92,672 C84,670 74,664 68,656 Z" stroke-width="2.5"/>
+    <!-- Door shut lines -->
+    <path d="M31,224 L46,230" stroke-width="2.5"/>
+    <path d="M31,466 L46,466" stroke-width="2.5"/>
+    <path d="M31,668 L46,664" stroke-width="2.5"/>
+    <!-- Door handles -->
+    <path d="M36,420 L36,442" stroke-width="2.5"/>
+    <path d="M36,624 L36,642" stroke-width="2.5"/>
+    <!-- Mirror, angled back -->
+    <path d="M48,288 L20,304 C10,310 5,318 7,324 C9,329 16,329 24,326 L48,314"/>
+    <path d="M14,318 L42,302" stroke-width="2"/>
+    <!-- Tail light, wrapping the rear corner -->
+    <path d="M35,742 C37,770 44,788 60,796 C76,802 98,804 116,804 C120,806 120,811 116,812 C92,814 66,812 50,804 C38,796 33,780 32,760 C32,750 33,744 35,742 Z" stroke-width="2.5"/>
+    <!-- Wheel arches -->
+    <path d="M32,110 C36,134 38,170 36,200" stroke-width="2"/>
+    <path d="M31,640 C35,666 37,706 34,740" stroke-width="2"/>
+  </g>
+  <use xlink:href="#side" transform="matrix(-1 0 0 1 400 0)"/>
+</svg>

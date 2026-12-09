@@ -33,10 +33,9 @@ function zone(model, kind, points, openWord, onSelect) {
 
 /**
  * Draws a vehicle's top-down plan: clickable door, window, boot and headlight zones under the line
- * drawing, so the lines stay visible over the highlights. With `bootOverArt`, the boot zone goes on top. `vehicle` is one of the data entries in ./index.js.
+ * drawing, so the lines stay visible over the highlights. `vehicle` is one of the data entries in ./index.js.
  */
 export function renderPlan(vehicle, { doors, windows, boot, headlights, summary, onSelect, artHref }) {
-  const bootZone = zone(boot, "boot-zone", vehicle.boot, "open", onSelect);
   return svg`
     <svg
       class="plan-svg"
@@ -46,7 +45,7 @@ export function renderPlan(vehicle, { doors, windows, boot, headlights, summary,
     >
       ${SIDES.map((side) => zone(doors[side], "door-zone", vehicle.doors[side], "open", onSelect))}
       ${SIDES.map((side) => zone(windows[side], "window-zone", vehicle.windows[side], "down", onSelect))}
-      ${vehicle.bootOverArt ? nothing : bootZone}
+      ${zone(boot, "boot-zone", vehicle.boot, "open", onSelect)}
       ${vehicle.headlights.map((points) => zone(headlights, "light-zone", points, "on", onSelect))}
       <image
         class="plan-art"
@@ -56,7 +55,6 @@ export function renderPlan(vehicle, { doors, windows, boot, headlights, summary,
         width=${vehicle.width}
         height=${vehicle.height}
       ></image>
-      ${vehicle.bootOverArt ? bootZone : nothing}
     </svg>
   `;
 }

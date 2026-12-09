@@ -135,7 +135,7 @@ Each vehicle is a data module in `src/vehicles/`, such as `vw-id3.js`. It gives 
 3. Copy `src/vehicles/smart-forfour.js`, change the id, label, size, and polygons, and add it to `VEHICLES` in `src/vehicles/index.js`. The editor's picker and help text follow that list.
 4. Run `npm test`, which checks that every polygon is complete and on the drawing, then `npm run build`.
 
-The smart forfour plan is drawn in `art/smart-forfour.svg`. After changing it, render it to a 400 × 800 PNG with a transparent background and run step 2 again.
+The VW ID.3 and smart forfour plans are drawn in `art/vw-id3.svg` and `art/smart-forfour.svg`. After changing one, render it to a PNG at the SVG's own size with a transparent background and run step 2 again.
 
 ## Releasing
 
