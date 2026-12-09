@@ -98,16 +98,27 @@ HACS downloads `car-info-card.js` from the latest GitHub release. Publishing a r
 
 ### Looking up the MOT date (optional, UK only)
 
-The card's settings can fill in the MOT date from the registration on the card, using the DVLA's free Vehicle Enquiry Service. The lookup runs in Home Assistant, so the DVLA API key stays on your server and is never sent to the browser or saved in the dashboard. Set it up once:
+The card's settings can fill in the MOT date from the registration on the card, using the DVLA's Vehicle Enquiry Service. The lookup runs in Home Assistant, so the DVLA API key stays on your server and is never sent to the browser or saved in the dashboard. You need a DVLA API key: request one at [register-for-ves.driver-vehicle-licensing.api.gov.uk](https://register-for-ves.driver-vehicle-licensing.api.gov.uk), and the DVLA emails it to you.
 
-1. Ask the DVLA for an API key at [register-for-ves.driver-vehicle-licensing.api.gov.uk](https://register-for-ves.driver-vehicle-licensing.api.gov.uk). They email it to you.
-2. Add the key to `secrets.yaml` in your Home Assistant config folder:
+**The easy way, with no files to edit:**
+
+1. In HACS, search for **DVLA Vehicle Enquiry Service** and install it. If it is not listed, add `https://github.com/jampez77/DVLA-Vehicle-Enquiry-Service` under **Custom repositories** with the category **Integration**, then install it.
+2. Restart Home Assistant.
+3. Go to **Settings → Devices & services → Add integration**, choose **DVLA Vehicle Enquiry Service**, and enter your API key and the car's registration. If it asks for a calendar, choose **Create a new calendar**.
+
+Then, in the card's settings, enter the registration under **Vehicle**, open **Service and MOT**, and press **Look up MOT date**. The card asks the DVLA for the MOT expiry date and sets it as the MOT date. It is a fixed date, so look it up again after the car's next MOT. A car under three years old has no MOT date yet.
+
+The integration also adds a sensor for the car, `sensor.dvla_<registration>_motexpirydate`, that it keeps up to date. To have the card follow it instead of a fixed date, choose that sensor as the MOT entity. When the DVLA has no MOT date for a car, the sensor shows three years after its first registration.
+
+**Or with a REST command,** if you would rather not install the integration:
+
+1. Add the key to `secrets.yaml` in your Home Assistant config folder:
 
    ```yaml
    dvla_api_key: "your-key-here"
    ```
 
-3. Add this to `configuration.yaml`:
+2. Add this to `configuration.yaml`, then restart Home Assistant:
 
    ```yaml
    rest_command:
@@ -121,9 +132,7 @@ The card's settings can fill in the MOT date from the registration on the card, 
        payload: '{"registrationNumber": "{{ registration }}"}'
    ```
 
-4. Restart Home Assistant.
-
-Then, in the card's settings, enter the registration under **Vehicle**, open **Service and MOT**, and press **Look up MOT date**. The card asks the DVLA for the MOT expiry date and sets it as the MOT date. It is a fixed date, so look it up again after the car's next MOT. A car under three years old has no MOT date yet. To give the command another name, set `mot_lookup_action` to it, such as `rest_command.my_dvla`.
+The button uses the integration's `dvla.lookup` action when it is installed, and the `rest_command.dvla_vehicle_enquiry` command otherwise. To use a command with another name, set `mot_lookup_action` to it, such as `rest_command.my_dvla`.
 
 ## Usage
 
@@ -298,7 +307,7 @@ The charge connector is shown for an EV or hybrid while the cable entity is conn
 | `mot_entity` | The MOT expiry date or days left, shown the same way. |
 | `service_date` | The date the next service is due, as `YYYY-MM-DD`, instead of an entity. The editor has a date picker for it. |
 | `mot_date` | The MOT due date, as `YYYY-MM-DD`, instead of an entity. The card settings can look it up from the registration: see [Looking up the MOT date](#looking-up-the-mot-date-optional-uk-only). |
-| `mot_lookup_action` | The Home Assistant action the MOT lookup calls. Defaults to `rest_command.dvla_vehicle_enquiry`. |
+| `mot_lookup_action` | The Home Assistant action the MOT lookup calls. By default `dvla.lookup` when the DVLA integration is installed, otherwise `rest_command.dvla_vehicle_enquiry`. |
 | `service_source` | `entity` or `date`: which of the two to use. Only needed when both are set; otherwise the card uses whichever is filled in. Also `mot_source`. |
 | `battery_entity` | EV and hybrid only. Battery state of charge, usually a percentage. |
 | `mileage_entity` | Odometer. |
