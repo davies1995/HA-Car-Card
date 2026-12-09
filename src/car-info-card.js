@@ -117,6 +117,7 @@ class CarInfoCard extends LitElement {
       hass: { attribute: false },
       _config: { attribute: false },
       _artHref: { state: true },
+      _stackPlate: { state: true },
     };
   }
 
@@ -190,6 +191,8 @@ class CarInfoCard extends LitElement {
     super.disconnectedCallback();
     window.clearInterval(this._clock);
     window.clearTimeout(this._holdTimer);
+    this._headerObserver?.disconnect();
+    this._observed = null;
   }
 
   shouldUpdate(changedProps) {
@@ -273,6 +276,45 @@ class CarInfoCard extends LitElement {
   firstUpdated() {
     // The theme's colours can only be read once the card is on the page.
     if (!cssColor(this._config?.line_color)) this.requestUpdate();
+  }
+
+  updated() {
+    this._watchHeader();
+  }
+
+  // The plate sits beside the title until it no longer fits in full, then drops under it. Measured,
+  // not a fixed breakpoint, because the room it needs depends on the registration, the plate style,
+  // the font and whether the padlock and parking brake share the row.
+  _watchHeader() {
+    const header = this.renderRoot?.querySelector(".card-header");
+    if (!header || typeof ResizeObserver === "undefined") return;
+    const plateText = header.querySelector(".plate-text");
+    if (this._observed?.header !== header || this._observed?.plateText !== plateText) {
+      this._headerObserver ??= new ResizeObserver(() => this._fitPlate());
+      this._headerObserver.disconnect();
+      this._headerObserver.observe(header);
+      if (plateText) this._headerObserver.observe(plateText);
+      this._observed = { header, plateText };
+    }
+    this._fitPlate();
+  }
+
+  _fitPlate() {
+    const header = this._observed?.header;
+    const plate = header?.querySelector(".plate");
+    let stack = false;
+    if (plate && header.clientWidth) {
+      // Natural widths, so the answer is the same whichever way the header is laid out now.
+      const text = plate.querySelector(".plate-text");
+      const band = plate.querySelector(".plate-band");
+      const borders = plate.offsetWidth - plate.clientWidth;
+      const plateWidth = (band?.offsetWidth ?? 0) + (text?.scrollWidth ?? 0) + borders;
+      const status = header.querySelector(".header-status")?.offsetWidth ?? 0;
+      const gap = parseFloat(getComputedStyle(header).columnGap) || 0;
+      // The title and the plate share the room either side of the padlock equally.
+      stack = plateWidth * 2 + status + gap * 2 > header.clientWidth + 0.5;
+    }
+    if (stack !== Boolean(this._stackPlate)) this._stackPlate = stack;
   }
 
   // --- Reading entities -----------------------------------------------------------------------------
@@ -795,7 +837,7 @@ class CarInfoCard extends LitElement {
 
     return html`
       <ha-card>
-        <div class="card-header ${lock.configured && brake.configured && registration ? "busy" : ""}">
+        <div class="card-header ${this._stackPlate ? "stacked" : ""}">
           <div class="header-title">
             <span>${title}</span>
           </div>

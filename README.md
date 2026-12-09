@@ -71,7 +71,7 @@ Sunroof zones are drawn on the plans with an opening roof: VW ID.3, VW ID.4, Sko
 - Warns when the car is unlocked or left open away from home
 - Shows how long a door, window, or the boot has been open
 - Your own warning levels for the battery and fuel bars, and tyre pressures in bar, psi, or kPa
-- Stacked, side-by-side, or plan-free layouts, and a plate that moves under the title on narrow cards
+- Stacked, side-by-side, or plan-free layouts, and a plate that moves under the title whenever it would not fit beside it
 - Charging animation, turned off for anyone who prefers reduced motion
 - Colours you can change from your theme (see Theme colours)
 - A preview switch in the editor that shows every zone open, for checking the highlights

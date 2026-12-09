@@ -688,42 +688,21 @@ export const styles = css`
     container-type: inline-size;
   }
 
-  /* Narrow cards: the plate drops under the title so it is not cut off. With the padlock and parking
-     brake both beside it, the row runs out of room sooner. */
-  @container (max-width: 330px) {
-    .card-header {
-      grid-template-columns: minmax(0, 1fr) auto;
-      row-gap: 8px;
-    }
-
-    .card-header .header-status {
-      grid-column: 2;
-      justify-self: end;
-    }
-
-    .card-header .plate {
-      grid-column: 1 / -1;
-      grid-row: 2;
-      justify-self: start;
-    }
+  /* The plate drops under the title once it no longer fits beside it (see _fitPlate). */
+  .card-header.stacked {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 8px;
   }
 
-  @container (max-width: 375px) {
-    .card-header.busy {
-      grid-template-columns: minmax(0, 1fr) auto;
-      row-gap: 8px;
-    }
+  .card-header.stacked .header-status {
+    grid-column: 2;
+    justify-self: end;
+  }
 
-    .card-header.busy .header-status {
-      grid-column: 2;
-      justify-self: end;
-    }
-
-    .card-header.busy .plate {
-      grid-column: 1 / -1;
-      grid-row: 2;
-      justify-self: start;
-    }
+  .card-header.stacked .plate {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: start;
   }
 
   .body.layout-auto,
