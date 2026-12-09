@@ -1,9 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { lookUpMot, lookupAction, normaliseRegistration, readLookupError, readLookupResponse } from "../src/mot-lookup.js";
-
-const DVLA = { dvla: { lookup: {} } };
-const REST = { rest_command: { dvla_vehicle_enquiry: {} } };
+import { lookUpMot, lookupAction, normaliseRegistration, readLookupResponse } from "../src/mot-lookup.js";
 
 test("registrations are sent as capitals and digits only", () => {
   assert.equal(normaliseRegistration(" ab12 cde "), "AB12CDE");
@@ -11,22 +8,17 @@ test("registrations are sent as capitals and digits only", () => {
   assert.equal(normaliseRegistration(undefined), "");
 });
 
-test("the DVLA integration's action is used first, then the README's rest command", () => {
-  assert.deepEqual(lookupAction({}, { ...DVLA, ...REST }), { domain: "dvla", service: "lookup", field: "reg_number" });
-  assert.deepEqual(lookupAction({}, REST), { domain: "rest_command", service: "dvla_vehicle_enquiry", field: "registration" });
-  assert.equal(lookupAction({}, {}), null);
-  const renamed = { rest_command: { my_dvla: {} } };
-  assert.deepEqual(lookupAction({ mot_lookup_action: "rest_command.my_dvla" }, renamed), { domain: "rest_command", service: "my_dvla", field: "registration" });
-  assert.equal(lookupAction({ mot_lookup_action: "rest_command.missing" }, renamed), null);
-  assert.equal(lookupAction({ mot_lookup_action: "not an action" }, renamed), null);
+test("the lookup action defaults to the README's rest command and can be renamed", () => {
+  assert.deepEqual(lookupAction({}), ["rest_command", "dvla_vehicle_enquiry"]);
+  assert.deepEqual(lookupAction({ mot_lookup_action: "rest_command.my_dvla" }), ["rest_command", "my_dvla"]);
+  assert.equal(lookupAction({ mot_lookup_action: "not an action" }), null);
 });
 
-test("a DVLA answer gives the MOT expiry date, wrapped by a rest command or not", () => {
+test("a DVLA answer gives the MOT expiry date", () => {
   const content = { registrationNumber: "AB12CDE", motStatus: "Valid", motExpiryDate: "2027-03-14" };
-  const found = { date: "2027-03-14", motStatus: "Valid" };
-  assert.deepEqual(readLookupResponse({ status: 200, content }), found);
-  assert.deepEqual(readLookupResponse({ status: 200, content: JSON.stringify(content) }), found);
-  assert.deepEqual(readLookupResponse(content), found);
+  assert.deepEqual(readLookupResponse({ status: 200, content }), { date: "2027-03-14", motStatus: "Valid" });
+  // Content arrives as text when Home Assistant does not parse it.
+  assert.deepEqual(readLookupResponse({ status: 200, content: JSON.stringify(content) }), { date: "2027-03-14", motStatus: "Valid" });
 });
 
 test("a car with no MOT date, such as a new car, says so", () => {
@@ -46,26 +38,24 @@ test("DVLA errors become messages the editor can show", () => {
   assert.deepEqual(readLookupResponse(undefined), { error: "failed", detail: "no response" });
 });
 
-test("failed actions are read from their message", () => {
-  assert.equal(readLookupError("Vehicle Not Found(404): Record for vehicle not found").error, "not_found");
-  assert.equal(readLookupError("Invalid vrn number(105): Invalid format for field - vehicle registration number").error, "invalid");
-  assert.equal(readLookupError("Forbidden").error, "key");
-  assert.equal(readLookupError("Error. Url: https://example. Status code 429").error, "limit");
-  assert.deepEqual(readLookupError("Timeout"), { error: "failed", detail: "Timeout" });
-});
-
-test("the lookup calls the action with the registration in that action's field", async () => {
+test("the lookup calls the action with the registration and returns its answer", async () => {
   const calls = [];
-  const hass = (services, response) => ({ services, callWS: async (message) => (calls.push(message), { response }) });
-  const answer = { motStatus: "Valid", motExpiryDate: "2027-03-14" };
-  assert.deepEqual(await lookUpMot(hass(DVLA, answer), { car_registration: "ab12 cde" }), { date: "2027-03-14", motStatus: "Valid" });
-  assert.deepEqual(await lookUpMot(hass(REST, { status: 200, content: answer }), { car_registration: "AB12CDE" }), {
-    date: "2027-03-14",
-    motStatus: "Valid",
-  });
+  const hass = {
+    services: { rest_command: { dvla_vehicle_enquiry: {} } },
+    callWS: async (message) => {
+      calls.push(message);
+      return { response: { status: 200, content: { motStatus: "Valid", motExpiryDate: "2027-03-14" } } };
+    },
+  };
+  assert.deepEqual(await lookUpMot(hass, { car_registration: "ab12 cde" }), { date: "2027-03-14", motStatus: "Valid" });
   assert.deepEqual(calls, [
-    { type: "call_service", domain: "dvla", service: "lookup", service_data: { reg_number: "AB12CDE" }, return_response: true },
-    { type: "call_service", domain: "rest_command", service: "dvla_vehicle_enquiry", service_data: { registration: "AB12CDE" }, return_response: true },
+    {
+      type: "call_service",
+      domain: "rest_command",
+      service: "dvla_vehicle_enquiry",
+      service_data: { registration: "AB12CDE" },
+      return_response: true,
+    },
   ]);
 });
 
@@ -73,6 +63,8 @@ test("the lookup explains what is missing before calling anything", async () => 
   const hass = { services: {}, callWS: async () => assert.fail("should not call") };
   assert.deepEqual(await lookUpMot(hass, {}), { error: "no_registration" });
   assert.deepEqual(await lookUpMot(hass, { car_registration: "AB12CDE" }), { error: "no_action" });
-  const failing = { services: DVLA, callWS: async () => Promise.reject(new Error("Vehicle Not Found(404): not found")) };
-  assert.equal((await lookUpMot(failing, { car_registration: "AB12CDE" })).error, "not_found");
+  const failing = { services: { rest_command: { dvla_vehicle_enquiry: {} } }, callWS: async () => Promise.reject(new Error("Timeout")) };
+  assert.deepEqual(await lookUpMot(failing, { car_registration: "AB12CDE" }), { error: "failed", detail: "Timeout" });
+  const notFound = { ...failing, callWS: async () => Promise.reject(new Error("Error. Url: https://example. Status code 404")) };
+  assert.equal((await lookUpMot(notFound, { car_registration: "AB12CDE" })).error, "not_found");
 });
