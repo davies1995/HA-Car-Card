@@ -115,10 +115,27 @@ Requires Node.js 18 or newer.
 
 ```bash
 npm install
+npm test
 npm run build
 ```
 
-The bundle is written to `dist/car-info-card.js`. To add another vehicle, add a renderer next to `src/vehicles/vw-id3.js` and register it in `src/vehicles/index.js` and `VEHICLE_OPTIONS`. The smart forfour plan is drawn in `art/smart-forfour.svg`; that SVG is the source for the PNG embedded in `src/vehicles/smart-forfour-plan.js`, so render it again to 400 × 800 with a transparent background after changing it.
+The bundle is written to `dist/car-info-card.js`, and that file is committed. The CI workflow runs the tests on every push and pull request, and fails if the committed bundle does not match a fresh build. The version shown in the browser console comes from `package.json`.
+
+### Adding a vehicle
+
+Each vehicle is a data module in `src/vehicles/`, such as `vw-id3.js`. It gives the drawing, its size and `viewBox`, the charge port position, and the polygons for the four doors, four windows, two headlights, and the boot, in the drawing's own pixel coordinates. `src/vehicles/plan.js` draws every vehicle from that data.
+
+1. Make a top-down drawing with the front at the top: black lines on a transparent background, about 800 pixels tall.
+2. Turn it into a plan module. This shrinks the PNG and needs Pillow:
+
+   ```bash
+   python3 scripts/plan-to-js.py my-car.png MY_CAR_PLAN > src/vehicles/my-car-plan.js
+   ```
+
+3. Copy `src/vehicles/smart-forfour.js`, change the id, label, size, and polygons, and add it to `VEHICLES` in `src/vehicles/index.js`. The editor's picker and help text follow that list.
+4. Run `npm test`, which checks that every polygon is complete and on the drawing, then `npm run build`.
+
+The smart forfour plan is drawn in `art/smart-forfour.svg`. After changing it, render it to a 400 × 800 PNG with a transparent background and run step 2 again.
 
 ## Releasing
 

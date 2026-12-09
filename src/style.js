@@ -302,26 +302,6 @@ export const styles = css`
     cursor: pointer;
   }
 
-  .plan-canvas.vw-id3 .charge-plug {
-    top: 68%;
-  }
-
-  .plan-canvas.tesla-model-3 .charge-plug {
-    right: auto;
-    left: 2px;
-    top: 91%;
-  }
-
-  .plan-canvas.bmw-3-series .charge-plug {
-    right: auto;
-    left: 2px;
-    top: 28%;
-  }
-
-  .plan-canvas.smart-forfour .charge-plug {
-    top: 80%;
-  }
-
   .charge-plug.charging {
     color: var(--success-color, #43a047);
   }
@@ -347,46 +327,28 @@ export const styles = css`
     pointer-events: none;
   }
 
-  .id3-zone,
-  .tesla-zone,
-  .bmw-zone,
-  .smart-zone {
+  .plan-zone {
     fill: transparent;
     stroke: none;
   }
 
-  .id3-zone.door-zone.is-open,
-  .id3-zone.window-zone.is-open,
-  .tesla-zone.door-zone.is-open,
-  .tesla-zone.window-zone.is-open,
-  .bmw-zone.door-zone.is-open,
-  .bmw-zone.window-zone.is-open,
-  .smart-zone.door-zone.is-open,
-  .smart-zone.window-zone.is-open {
+  .plan-zone.door-zone.is-open,
+  .plan-zone.window-zone.is-open {
     fill: var(--error-color, #e53935);
     fill-opacity: 0.62;
   }
 
-  .id3-zone.boot-zone.is-open,
-  .tesla-zone.boot-zone.is-open,
-  .bmw-zone.boot-zone.is-open,
-  .smart-zone.boot-zone.is-open {
+  .plan-zone.boot-zone.is-open {
     fill: var(--warning-color, #fb8c00);
     fill-opacity: 0.5;
   }
 
-  .id3-zone.light-zone.is-open,
-  .tesla-zone.light-zone.is-open,
-  .bmw-zone.light-zone.is-open,
-  .smart-zone.light-zone.is-open {
+  .plan-zone.light-zone.is-open {
     fill: #fff3b0;
     fill-opacity: 0.92;
   }
 
-  .id3-zone.interactive,
-  .tesla-zone.interactive,
-  .bmw-zone.interactive,
-  .smart-zone.interactive {
+  .plan-zone.interactive {
     cursor: pointer;
   }
 

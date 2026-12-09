@@ -10,7 +10,8 @@
   ],
   "scripts": {
     "build": "rollup -c",
-    "watch": "rollup -c -w"
+    "watch": "rollup -c -w",
+    "test": "node --test"
   },
   "repository": {
     "type": "git",

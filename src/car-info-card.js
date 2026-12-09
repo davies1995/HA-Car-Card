@@ -20,13 +20,15 @@ import {
   unitFromState,
   unitLabel,
 } from "./vehicle-config.js";
-import { getVehicle } from "./vehicles/index.js";
+import { DEFAULT_VEHICLE, getVehicle, vehicleNames } from "./vehicles/index.js";
+import { renderPlan } from "./vehicles/plan.js";
 import { cssColor, planBackground } from "./color.js";
 import { recolorPlan } from "./recolor-plan.js";
 import { padlockIcon, type2Icon } from "./icons.js";
 import "./editor.js";
 
-const VERSION = "1.8.0";
+// Replaced with the version from package.json at build time (see rollup.config.mjs).
+const VERSION = "__CARD_VERSION__";
 const UNAVAILABLE = new Set(["unavailable", "unknown", "none", ""]);
 
 console.info(
@@ -71,6 +73,11 @@ function levelTone(percent) {
   return "high";
 }
 
+function plugPosition(vehicle) {
+  const { side = "right", top = "50%" } = vehicle.chargePort ?? {};
+  return side === "left" ? { left: "2px", right: "auto", top } : { top };
+}
+
 function sourceUnit(setting, stateObj, displayUnit) {
   return normalizeUnit(setting) || unitFromState(stateObj) || normalizeUnit(displayUnit) || "mi";
 }
@@ -97,7 +104,7 @@ class CarInfoCard extends LitElement {
     const find = (pattern) => ids.find((id) => pattern.test(id));
     const config = {
       title: "My Vehicle",
-      car_model: "vw-id3",
+      car_model: DEFAULT_VEHICLE.id,
       vehicle_type: "ev",
       mileage_unit: "mi",
       range_unit: "mi",
@@ -136,13 +143,35 @@ class CarInfoCard extends LitElement {
     }
     this._config = {
       title: "My Vehicle",
-      car_model: "vw-id3",
+      car_model: DEFAULT_VEHICLE.id,
       vehicle_type: "ev",
       mileage_unit: "mi",
       range_unit: "mi",
       display_unit: "mi",
       ...config,
     };
+  }
+
+  shouldUpdate(changedProps) {
+    if (!this._config) return false;
+    if (changedProps.size !== 1 || !changedProps.has("hass")) return true;
+    // Home Assistant replaces hass whenever any entity in the house changes. Redraw only when one of
+    // this card's own entities has a new state object.
+    const oldHass = changedProps.get("hass");
+    if (!oldHass || oldHass.themes !== this.hass?.themes) return true;
+    return this._entityIds().some((id) => oldHass.states?.[id] !== this.hass?.states?.[id]);
+  }
+
+  _entityIds() {
+    if (this._entityIdsFor !== this._config) {
+      this._entityIdsFor = this._config;
+      this._entityIdsCache = Object.entries(this._config)
+        .filter(([key]) => key.endsWith("_entity"))
+        .map(([, value]) => cleanText(value))
+        .filter(Boolean)
+        .flatMap((id) => [id, id.toLowerCase()]);
+    }
+    return this._entityIdsCache;
   }
 
   getCardSize() {
@@ -341,7 +370,7 @@ class CarInfoCard extends LitElement {
           style=${styleMap(backgroundColor ? { "--car-bg": backgroundColor } : {})}
         >
           <div class="plan-canvas ${vehicle.id}${cableConnected ? " has-plug" : ""}">
-            ${vehicle.render({
+            ${renderPlan(vehicle, {
               doors,
               windows,
               boot,
@@ -354,6 +383,7 @@ class CarInfoCard extends LitElement {
               ? html`
                   <button
                     class="charge-plug ${chargingNow === false ? "not-charging" : "charging"}"
+                    style=${styleMap(plugPosition(vehicle))}
                     type="button"
                     aria-label=${plugLabel}
                     @click=${() => this._openMoreInfo(plugEntity)}
@@ -388,7 +418,7 @@ if (!window.customCards.some((card) => card.type === "car-info-card")) {
     name: "Car Info Card",
     preview: true,
     description:
-      "Top-down vehicle plan for ICE, EV, and hybrid vehicles, including a VW ID.3, Tesla Model 3, BMW 3 Series, and smart forfour.",
+      `Top-down vehicle plan for ICE, EV, and hybrid vehicles, including a ${vehicleNames("and")}.`,
     documentationURL: "https://github.com/davies1995/HA-Car-Card",
   });
 }

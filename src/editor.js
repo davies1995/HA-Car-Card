@@ -8,7 +8,6 @@ import {
   CHARGE_CABLE_DEF,
   CHARGING_DEF,
   LOCK_DEF,
-  VEHICLE_OPTIONS,
   UNIT_OPTIONS,
   POWERTRAIN_OPTIONS,
   powertrain,
@@ -16,6 +15,7 @@ import {
   showsCharging,
   showsFuel,
 } from "./vehicle-config.js";
+import { VEHICLE_OPTIONS, vehicleNames } from "./vehicles/index.js";
 
 const OPEN_DOMAINS = ["binary_sensor", "sensor", "cover"];
 
@@ -75,7 +75,7 @@ function vehicleSection(transparent) {
     {
       name: "car_model",
       label: "Vehicle plan",
-      helper: "Top-down view drawn on the card. Choose VW ID.3, Tesla Model 3, BMW 3 Series, or smart forfour for those plans. More vehicles can be added here later.",
+      helper: `Top-down view drawn on the card. Choose ${vehicleNames("or")}.`,
       selector: {
         select: {
           mode: "dropdown",
@@ -86,7 +86,7 @@ function vehicleSection(transparent) {
     {
       name: "line_color",
       label: "Line colour",
-      helper: "Recolours the lines in the VW ID.3, Tesla Model 3, BMW 3 Series, and smart forfour drawings. Leave empty to keep them black.",
+      helper: "Recolours the lines in the vehicle drawing. Leave empty to keep them black.",
       selector: { color_rgb: {} },
     },
     {
