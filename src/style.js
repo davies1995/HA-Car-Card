@@ -40,6 +40,41 @@ export const styles = css`
     cursor: pointer;
   }
 
+  .header-status {
+    grid-column: 2;
+    justify-self: center;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .brake-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--primary-text-color, #212121);
+    cursor: pointer;
+  }
+
+  .brake-badge.off {
+    opacity: 0.3;
+  }
+
+  .brake-badge.unknown {
+    color: var(--disabled-text-color, var(--secondary-text-color, #9e9e9e));
+  }
+
+  .brake-badge:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+  }
+
   .lock-badge.unlocked,
   .lock-badge.unlocked .glyph,
   .lock-badge.unlocked .glyph path {
@@ -124,6 +159,10 @@ export const styles = css`
     font-size: 8px;
     font-weight: 700;
     line-height: 1;
+  }
+
+  .plate-green .plate-band {
+    background: #00a651;
   }
 
   .plate-text {

@@ -46,6 +46,12 @@ export const PLATE_STYLES = [
   { value: "plain", label: "Plain (white)" },
 ];
 
+/** The UK green flash for zero-emission vehicles: only on UK plates, and only for an EV. */
+export function hasGreenFlash(config) {
+  const style = config?.plate_style ?? "uk";
+  return config?.plate_green_flash === true && powertrain(config?.vehicle_type) === "ev" && ["uk", "uk-front"].includes(style);
+}
+
 export const CHARGE_CABLE_DEF = {
   key: "charge_cable_entity",
   id: "charge-cable",
@@ -65,6 +71,13 @@ export const LOCK_DEF = {
   id: "lock",
   label: "Lock",
   short: "Lock",
+};
+
+export const PARKING_BRAKE_DEF = {
+  key: "parking_brake_entity",
+  id: "parking-brake",
+  label: "Parking brake",
+  short: "Parking brake",
 };
 
 export const UNIT_OPTIONS = [
@@ -168,6 +181,38 @@ export function lockStatus(stateObj) {
   }
   if (["on", "true", "yes", "1"].includes(state)) return "locked";
   if (["off", "false", "no", "0", "open", "opened"].includes(state)) return "unlocked";
+  return "";
+}
+
+const BRAKE_ON = new Set(["on", "true", "yes", "1", "engaged", "applied", "set", "active", "parked", "park", "p", "hold"]);
+const BRAKE_OFF = new Set([
+  "off",
+  "false",
+  "no",
+  "0",
+  "released",
+  "disengaged",
+  "not engaged",
+  "not_engaged",
+  "inactive",
+  "drive",
+  "reverse",
+  "neutral",
+  "d",
+  "r",
+  "n",
+  "b",
+]);
+
+/**
+ * "on" when the parking brake is applied (or the gear selector is in P), "off" when released, or "" when
+ * the entity cannot say. Matching ignores case.
+ */
+export function parkingBrakeStatus(stateObj) {
+  const state = normalizedState(stateObj);
+  if (!state || isUnavailableState(state)) return "";
+  if (BRAKE_ON.has(state)) return "on";
+  if (BRAKE_OFF.has(state)) return "off";
   return "";
 }
 

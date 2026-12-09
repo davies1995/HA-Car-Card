@@ -2,6 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   convertDistance,
+  hasGreenFlash,
+  parkingBrakeStatus,
   formatDistance,
   isCableConnected,
   isCharging,
@@ -86,4 +88,21 @@ test("distance units normalise and convert", () => {
   assert.equal(formatDistance(12345.6), "12,346");
   assert.equal(unitLabel("km"), "km");
   assert.equal(unitLabel("anything"), "mi");
+});
+
+test("parkingBrakeStatus reads brake sensors and gear selectors", () => {
+  const state = (value, entity_id = "binary_sensor.brake") => ({ entity_id, state: value, attributes: {} });
+  for (const value of ["on", "Engaged", "APPLIED", "P", "park", "parked"]) assert.equal(parkingBrakeStatus(state(value)), "on", value);
+  for (const value of ["off", "Released", "D", "R", "N", "drive"]) assert.equal(parkingBrakeStatus(state(value)), "off", value);
+  for (const value of ["unavailable", "unknown", "something"]) assert.equal(parkingBrakeStatus(state(value)), "", value);
+  assert.equal(parkingBrakeStatus(undefined), "");
+});
+
+test("the green EV flash is only for an EV on a UK plate", () => {
+  assert.equal(hasGreenFlash({ plate_green_flash: true }), true);
+  assert.equal(hasGreenFlash({ plate_green_flash: true, vehicle_type: "ev", plate_style: "uk-front" }), true);
+  assert.equal(hasGreenFlash({ plate_green_flash: true, vehicle_type: "hybrid" }), false);
+  assert.equal(hasGreenFlash({ plate_green_flash: true, vehicle_type: "ice" }), false);
+  assert.equal(hasGreenFlash({ plate_green_flash: true, plate_style: "eu" }), false);
+  assert.equal(hasGreenFlash({ vehicle_type: "ev" }), false);
 });

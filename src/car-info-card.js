@@ -3,6 +3,9 @@ import { styleMap } from "lit/directives/style-map.js";
 import { styles } from "./style.js";
 import {
   BONNET_DEF,
+  PARKING_BRAKE_DEF,
+  hasGreenFlash,
+  parkingBrakeStatus,
   BOOT_DEF,
   CHARGE_FLAP_DEF,
   DOOR_DEFS,
@@ -27,7 +30,7 @@ import { DEFAULT_VEHICLE, getVehicle, vehicleNames } from "./vehicles/index.js";
 import { renderPlan } from "./vehicles/plan.js";
 import { contrastColor, cssColor, planBackground } from "./color.js";
 import { recolorPlan } from "./recolor-plan.js";
-import { padlockIcon, type2Icon } from "./icons.js";
+import { padlockIcon, parkingBrakeIcon, type2Icon } from "./icons.js";
 import { localeOf, formatDate, formatDuration, formatMeasure, formatNumber, formatRelative, formatTime } from "./format.js";
 import { localize } from "./localize.js";
 import {
@@ -452,8 +455,9 @@ class CarInfoCard extends LitElement {
   _renderPlate(registration) {
     const style = ["uk", "uk-front", "eu", "plain"].includes(this._config.plate_style) ? this._config.plate_style : "uk";
     const band = style === "eu" ? cleanText(this._config.plate_country) || "EU" : style === "plain" ? "" : "UK";
+    const green = hasGreenFlash(this._config);
     return html`
-      <div class="plate plate-${style}" aria-label=${this._t("registration", { registration })}>
+      <div class="plate plate-${style} ${green ? "plate-green" : ""}" aria-label=${this._t("registration", { registration })}>
         ${band ? html`<span class="plate-band" aria-hidden="true">${band}</span>` : nothing}
         <span class="plate-text">${registration}</span>
       </div>
@@ -673,6 +677,9 @@ class CarInfoCard extends LitElement {
     const tyresShown = tyres.content !== nothing;
     const charge = chargeable ? this._chargeDetails(chargingNow) : { details: [], limit: null };
     const lockLabel = locked === "unlocked" ? t("unlocked") : locked === "locked" ? t("locked") : t("lock_unknown");
+    const brake = this._resolve(this._config[PARKING_BRAKE_DEF.key]);
+    const braked = brake.configured ? parkingBrakeStatus(brake.stateObj) : "";
+    const brakeLabel = braked === "on" ? t("parking_brake_on") : braked === "off" ? t("parking_brake_off") : t("parking_brake_unknown");
 
     return html`
       <ha-card>
@@ -680,15 +687,30 @@ class CarInfoCard extends LitElement {
           <div class="header-title">
             <span>${title}</span>
           </div>
-          ${lock.configured
-            ? this._actionButton(
-                `lock-badge ${locked || "unknown"}`,
-                lockLabel,
-                lock.entityId,
-                this._config.lock_tap_action ?? { action: "more-info" },
-                this._config.lock_hold_action,
-                padlockIcon(locked === "unlocked")
-              )
+          ${lock.configured || brake.configured
+            ? html`<div class="header-status">
+                ${lock.configured
+                  ? this._actionButton(
+                      `lock-badge ${locked || "unknown"}`,
+                      lockLabel,
+                      lock.entityId,
+                      this._config.lock_tap_action ?? { action: "more-info" },
+                      this._config.lock_hold_action,
+                      padlockIcon(locked === "unlocked")
+                    )
+                  : nothing}
+                ${brake.configured
+                  ? html`<button
+                      class="brake-badge ${braked || "unknown"}"
+                      type="button"
+                      title=${brakeLabel}
+                      aria-label=${brakeLabel}
+                      @click=${() => this._openMoreInfo(brake.entityId)}
+                    >
+                      ${parkingBrakeIcon()}
+                    </button>`
+                  : nothing}
+              </div>`
             : nothing}
           ${registration ? this._renderPlate(registration) : nothing}
         </div>

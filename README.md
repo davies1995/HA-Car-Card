@@ -35,7 +35,8 @@ Choose the plan in the card settings. The Model 3 charge port is on the left rea
 - "Updated 5 minutes ago", in amber once the data is older than you allow; unavailable zones turn grey
 - Lines follow your theme's text colour, so the plan shows on dark themes
 - Your Home Assistant language (English, German, French, Dutch, Spanish) and number format
-- UK rear, UK front, EU, or plain number plates
+- UK rear, UK front, EU, or plain number plates, with the green flash UK plates can carry on an EV
+- Parking brake symbol beside the padlock: shown while the brake is applied or the car is in P, faded when released
 - Sizes itself in the sections dashboard
 
 Every entity is optional. The card shows whatever you configure and leaves out the rest. An entity that is unavailable, or that has been removed, shows as unavailable or not found rather than breaking the card.
@@ -107,6 +108,8 @@ tyre_front_right_entity: sensor.my_car_tyre_front_right
 tyre_rear_left_entity: sensor.my_car_tyre_rear_left
 tyre_rear_right_entity: sensor.my_car_tyre_rear_right
 tyre_pressure_min: 2.2
+parking_brake_entity: binary_sensor.my_car_parking_brake
+plate_green_flash: true
 lock_entity: lock.my_car
 lock_hold_action:
   action: toggle
@@ -140,6 +143,7 @@ The charge connector is shown for an EV or hybrid while the cable entity is conn
 | `car_registration` | Registration shown on a number plate, on the same line as the title and padlock. |
 | `plate_style` | `uk` (yellow rear, the default), `uk-front` (white), `eu` (white with a blue band), or `plain`. |
 | `plate_country` | Letters in the EU plate's blue band, such as `D`. Defaults to `EU`. |
+| `plate_green_flash` | EV only, on `uk` and `uk-front` plates. Shows the green band of a UK zero-emission plate instead of the blue one. |
 | `vehicle_type` | `ice`, `ev`, or `hybrid`. Defaults to `ev`. |
 | `car_model` | Plan to draw. `vw-id3`, `tesla-model-3`, `bmw-3-series`, or `smart-forfour`. Defaults to `vw-id3`. |
 | `front_left_door_entity` | Front left door. Also `front_right`, `rear_left`, and `rear_right`. |
@@ -164,6 +168,7 @@ The charge connector is shown for an EV or hybrid while the cable entity is conn
 | `lock_entity` | Lock, binary sensor, or sensor. `locked` and `unlocked` match in any case. Red open padlock when unlocked, green closed padlock when locked. |
 | `lock_tap_action` | What tapping the padlock does. Opens the entity by default. Any Home Assistant action, with optional `confirmation`. |
 | `lock_hold_action` | What holding the padlock does. `toggle` locks or unlocks a lock entity. |
+| `parking_brake_entity` | Parking brake, shown as the brake symbol beside the padlock. Applied for `on`, `engaged`, `applied`, or `P`/`park` from a gear sensor. Faded for `off`, `released`, or `D`, `R`, `N`. Matching ignores case. |
 | `tyre_front_left_entity` | Tyre pressure, shown beside the wheel. Also `tyre_front_right_entity`, `tyre_rear_left_entity`, and `tyre_rear_right_entity`. |
 | `tyre_pressure_min` | Tyres below this, in the unit their entities report, turn red. |
 | `climate_entity` | Climate, switch, input boolean, button, or script for heating or cooling the car. Shown as a button under the plan. |

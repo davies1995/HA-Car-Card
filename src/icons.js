@@ -18,3 +18,15 @@ export function type2Icon() {
 export function padlockIcon(open) {
   return glyph(open ? LOCK_OPEN : LOCK);
 }
+
+/** The parking brake warning symbol: a P in a circle, between two brackets. */
+export function parkingBrakeIcon() {
+  return svg`<svg class="glyph brake-glyph" viewBox="0 0 24 24" aria-hidden="true">
+    <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="7"></circle>
+      <path d="M10.4 15.6V8.4h2.2a2.1 2.1 0 0 1 0 4.2h-2.2"></path>
+      <path d="M3.6 6.2a10.5 10.5 0 0 0 0 11.6"></path>
+      <path d="M20.4 6.2a10.5 10.5 0 0 1 0 11.6"></path>
+    </g>
+  </svg>`;
+}

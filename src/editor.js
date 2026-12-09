@@ -10,6 +10,7 @@ import {
   DOOR_DEFS,
   HEADLIGHT_DEF,
   LOCK_DEF,
+  PARKING_BRAKE_DEF,
   PLATE_STYLES,
   POWERTRAIN_OPTIONS,
   SUNROOF_DEF,
@@ -57,7 +58,7 @@ function section(title, schema) {
   };
 }
 
-function vehicleSection(transparent, plateStyle) {
+function vehicleSection(transparent, plateStyle, type) {
   const fields = [
     { name: "title", label: "Card title", selector: { text: {} } },
     {
@@ -73,6 +74,14 @@ function vehicleSection(transparent, plateStyle) {
       selector: { select: { mode: "dropdown", options: PLATE_STYLES } },
     },
   ];
+  if (type === "ev" && ["uk", "uk-front", undefined, ""].includes(plateStyle)) {
+    fields.push({
+      name: "plate_green_flash",
+      label: "Green EV flash",
+      helper: "The green band UK plates can carry on zero-emission vehicles, in place of the blue one.",
+      selector: { boolean: {} },
+    });
+  }
   if (plateStyle === "eu") {
     fields.push({
       name: "plate_country",
@@ -166,7 +175,7 @@ function schemaFor(type, transparent, plateStyle, vehicle, sources) {
     ),
   ];
   const groups = [
-    vehicleSection(transparent, plateStyle),
+    vehicleSection(transparent, plateStyle, type),
     section(
       "Warnings and error codes",
       [
@@ -245,7 +254,7 @@ function schemaFor(type, transparent, plateStyle, vehicle, sources) {
     );
   }
   groups.push(
-    section("Lock", [
+    section("Lock and parking brake", [
       {
         name: LOCK_DEF.key,
         label: "Lock",
@@ -259,6 +268,13 @@ function schemaFor(type, transparent, plateStyle, vehicle, sources) {
         "Padlock hold action",
         "What holding the padlock does. Toggle locks or unlocks a lock entity. Turn on confirmation to be asked first."
       ),
+      {
+        name: PARKING_BRAKE_DEF.key,
+        label: "Parking brake",
+        helper:
+          "A binary sensor that is on while the brake is applied, or a sensor reporting engaged, applied, released, or the gear (P for park). A parking brake symbol shows beside the padlock, faded when released.",
+        selector: { entity: { domain: ["binary_sensor", "sensor", "switch", "select", "input_select", "input_boolean"] } },
+      },
     ]),
     section("Climate", [
       entityField(
