@@ -5,6 +5,13 @@ import {
   climateReading,
   dueReading,
   dueSource,
+  convertPressure,
+  entityName,
+  isActive,
+  isAway,
+  listEntries,
+  minutesSince,
+  pressureDigits,
   manualDate,
   errorReport,
   lastReport,
@@ -146,4 +153,43 @@ test("reminders: a date entered in the card, or an entity", () => {
   assert.equal(dueSource({ mot_entity: "sensor.mot", mot_date: "2027-03-01" }, "mot"), "entity");
   assert.equal(dueSource({ mot_entity: "sensor.mot", mot_date: "2027-03-01", mot_source: "date" }, "mot"), "date");
   assert.equal(dueSource({ service_source: "date" }, "service"), "date");
+});
+
+test("tyre pressures convert between bar, psi, and kPa", () => {
+  assert.ok(Math.abs(convertPressure(2.4, "bar", "psi") - 34.81) < 0.01);
+  assert.equal(convertPressure(240, "kPa", "bar"), 2.4);
+  assert.equal(convertPressure(35, "psi", "furlongs"), 35);
+  const tyre = entity("sensor.tyre", "2.4", { unit_of_measurement: "bar" });
+  const psi = tyreReading(tyre, 32, "psi");
+  assert.equal(psi.unit, "psi");
+  assert.equal(psi.low, false);
+  assert.equal(tyreReading(tyre, 36, "psi").low, true);
+  assert.equal(tyreReading(tyre, 2.5, "reported").low, true);
+  assert.equal(tyreReading(entity("sensor.tyre", "35"), 0, "bar").unit, "", "no unit, no conversion");
+  assert.equal(pressureDigits("bar"), 2);
+  assert.equal(pressureDigits("kPa"), 0);
+});
+
+test("list entries accept ids or objects, and names come from the entity", () => {
+  assert.deepEqual(listEntries(["sensor.a", { entity: "sensor.b", name: "B" }, { tap_action: { action: "navigate" } }, null, 5, {}]), [
+    { entity: "sensor.a" },
+    { entity: "sensor.b", name: "B" },
+    { tap_action: { action: "navigate" } },
+  ]);
+  assert.deepEqual(listEntries(undefined), []);
+  assert.equal(entityName({ entity: "sensor.a", name: " Mine " }), "Mine");
+  assert.equal(entityName({ entity: "sensor.a" }, entity("sensor.a", "1", { friendly_name: "Outside" })), "Outside");
+  assert.equal(entityName({ entity: "sensor.a" }, undefined), "sensor.a");
+  assert.equal(isActive(entity("switch.a", "on")), true);
+  assert.equal(isActive(entity("button.a", "unknown")), false);
+});
+
+test("away from home and how long something has been open", () => {
+  assert.equal(isAway(entity("device_tracker.car", "home")), false);
+  assert.equal(isAway(entity("device_tracker.car", "not_home")), true);
+  assert.equal(isAway(entity("device_tracker.car", "Work")), true);
+  assert.equal(isAway(entity("device_tracker.car", "unavailable")), null);
+  const now = new Date("2026-12-09T12:00:00Z");
+  assert.equal(minutesSince(entity("binary_sensor.boot", "on", {}, { last_changed: "2026-12-09T11:35:00Z" }), now), 25);
+  assert.equal(minutesSince(entity("binary_sensor.boot", "on"), now), null);
 });

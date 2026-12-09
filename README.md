@@ -38,6 +38,15 @@ Choose the plan in the card settings. The Model 3 charge port is on the left rea
 - UK rear, UK front, EU, or plain number plates, with the green flash UK plates can carry on an EV
 - Parking brake symbol beside the padlock: shown while the brake is applied or the car is in P, faded when released
 - Sizes itself in the sections dashboard
+- Extra entities: any other sensors, such as outside temperature or 12V battery, in boxes under mileage and range
+- Action buttons: flash lights, horn, start charging, remote start, or anything else, with tap and hold actions
+- Warns when the car is unlocked or left open away from home
+- Shows how long a door, window, or the boot has been open
+- Your own warning levels for the battery and fuel bars, and tyre pressures in bar, psi, or kPa
+- Stacked, side-by-side, or plan-free layouts, and a plate that moves under the title on narrow cards
+- Charging animation, turned off for anyone who prefers reduced motion
+- Colours you can change from your theme (see Theme colours)
+- A preview switch in the editor that shows every zone open, for checking the highlights
 
 Every entity is optional. The card shows whatever you configure and leaves out the rest. An entity that is unavailable, or that has been removed, shows as unavailable or not found rather than breaking the card.
 
@@ -61,7 +70,7 @@ HACS downloads `car-info-card.js` from the latest GitHub release. Publishing a r
 
 ## Usage
 
-Add **Car Info Card** from the card picker. Choose ICE, EV, or Hybrid under Vehicle type. ICE shows the fuel tank and hides charging. EV shows the battery and charging. Hybrid shows both. Line colour and background colour are under Vehicle. The other sections are Warnings and error codes, Doors, Windows, Boot, bonnet, and sunroof, Headlights, Tyres, Charging, Lock, Climate, Fuel or Battery, Mileage and range, Location and reminders, and Last update. The editor's labels are in English; the card itself follows your Home Assistant language.
+Add **Car Info Card** from the card picker. Choose ICE, EV, or Hybrid under Vehicle type. ICE shows the fuel tank and hides charging. EV shows the battery and charging. Hybrid shows both. Line colour and background colour are under Vehicle. The other sections are Warnings and error codes, Doors, Windows, Boot, bonnet, and sunroof, Headlights, Tyres, Charging, Lock, Climate, Fuel or Battery, Mileage and range, Location and reminders, and Last update. Both the editor and the card follow your Home Assistant language.
 
 ```yaml
 type: custom:car-info-card
@@ -107,7 +116,8 @@ tyre_front_left_entity: sensor.my_car_tyre_front_left
 tyre_front_right_entity: sensor.my_car_tyre_front_right
 tyre_rear_left_entity: sensor.my_car_tyre_rear_left
 tyre_rear_right_entity: sensor.my_car_tyre_rear_right
-tyre_pressure_min: 2.2
+tyre_unit: psi
+tyre_pressure_min: 32
 parking_brake_entity: binary_sensor.my_car_parking_brake
 plate_green_flash: true
 lock_entity: lock.my_car
@@ -121,7 +131,57 @@ mot_date: "2027-03-14"
 stale_hours: 6
 plate_style: eu
 plate_country: D
+layout: auto
+low_level: 20
+medium_level: 40
+extra_entities:
+  - sensor.my_car_outside_temperature
+  - entity: sensor.my_car_12v_battery
+    name: 12V battery
+    icon: mdi:car-battery
+    decimals: 1
+buttons:
+  - button.my_car_flash_lights
+  - entity: button.my_car_horn
+    name: Horn
+    tap_action:
+      action: toggle
+      confirmation: true
+  - entity: switch.my_car_charging
+    icon: mdi:ev-station
+  - name: Trip planner
+    icon: mdi:map
+    tap_action:
+      action: navigate
+      navigation_path: /dashboard-car/trips
 ```
+
+### Extra entities and buttons
+
+`extra_entities` and `buttons` are lists. Each entry is an entity id, or an entity with options:
+
+- `name`: the label. Otherwise the entity's friendly name.
+- `icon`: an `mdi:` icon. Otherwise the entity's own icon.
+- `tap_action` and `hold_action`: any Home Assistant action, with optional `confirmation`.
+- `unit` and `decimals`: extra entities only. The unit and how many decimals to show.
+
+A button's tap toggles or presses its entity by default: a button entity is pressed, a lock locks or unlocks, and a switch turns on or off. Holding opens its details. A button can also have no entity, only a `tap_action`, such as a link to another dashboard. In the editor, pick entities for either list; names, icons, and actions you add in YAML stay as long as their entity stays in the list.
+
+### Theme colours
+
+These CSS variables change the card's colours from your theme or card-mod. Each falls back to Home Assistant's own colour when not set.
+
+| Variable | Used for |
+| --- | --- |
+| `--car-info-door-color` | Open doors |
+| `--car-info-window-color` | Open windows and sunroof |
+| `--car-info-boot-color` | Open boot and bonnet |
+| `--car-info-light-color` | Headlights when on |
+| `--car-info-alert-color` | Alert text and low tyres |
+| `--car-info-locked-color` | The padlock when locked |
+| `--car-info-unlocked-color` | The padlock when unlocked, and its away warning |
+| `--car-info-charging-color` | The connector and battery bar while charging |
+| `--car-info-plate-color` | The UK rear plate |
 
 ### Error codes
 
@@ -170,7 +230,8 @@ The charge connector is shown for an EV or hybrid while the cable entity is conn
 | `lock_hold_action` | What holding the padlock does. `toggle` locks or unlocks a lock entity. |
 | `parking_brake_entity` | Parking brake, shown as the brake symbol beside the padlock. Applied for `on`, `engaged`, `applied`, or `P`/`park` from a gear sensor. Faded for `off`, `released`, or `D`, `R`, `N`. Matching ignores case. |
 | `tyre_front_left_entity` | Tyre pressure, shown beside the wheel. Also `tyre_front_right_entity`, `tyre_rear_left_entity`, and `tyre_rear_right_entity`. |
-| `tyre_pressure_min` | Tyres below this, in the unit their entities report, turn red. |
+| `tyre_unit` | `bar`, `psi`, or `kpa`. Converts tyre pressures into that unit. Without it, pressures show as their entities report them. |
+| `tyre_pressure_min` | Tyres below this, in the unit shown on the card, turn red. |
 | `climate_entity` | Climate, switch, input boolean, button, or script for heating or cooling the car. Shown as a button under the plan. |
 | `cabin_temperature_entity` | Cabin temperature for the climate button. Otherwise the climate entity's current temperature. |
 | `climate_tap_action` | Defaults to `toggle`, which turns climate on or off, or presses a button. |
@@ -190,6 +251,15 @@ The charge connector is shown for an EV or hybrid while the cable entity is conn
 | `show_last_updated` | Shows when the car last reported. Defaults to `true`. |
 | `last_updated_entity` | A timestamp of the car's last report, or any entity that changes when it reports. Otherwise the newest change among the card's entities. |
 | `stale_hours` | Hours before the last update turns amber. Defaults to `12`. |
+| `extra_entities` | More sensors to show in boxes under mileage and range. See Extra entities and buttons. |
+| `buttons` | A row of action buttons under the plan. See Extra entities and buttons. |
+| `away_warning` | With a location entity, warns when the car is unlocked, or a door, window, or the boot is open, while it is away from home. Defaults to `true`. |
+| `show_open_duration` | Adds how long something has been open to the alerts, such as "Boot open (25 min)". Defaults to `true`. |
+| `low_level` | The battery and fuel bars turn red at or below this percentage. Defaults to `15`. |
+| `medium_level` | The bars turn amber at or below this percentage. Defaults to `30`. |
+| `layout` | `stacked` (the default), `auto` for the plan beside the details when the card is about 630 pixels wide or more, or `no_plan` to hide the drawing and keep the alerts. |
+| `charging_animation` | Stripes on the battery bar and a pulsing connector while charging. Defaults to `true`. Always off when the device asks for reduced motion. |
+| `preview_open` | Shows every zone open, to check the highlights while setting up. A banner says so on the card. Turn it off when done. |
 
 ## Development
 

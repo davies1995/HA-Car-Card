@@ -128,16 +128,49 @@ export function powerOf(stateObj) {
 
 // --- Tyres ------------------------------------------------------------------------------------------
 
-/** A tyre pressure, low when below the minimum. Null when the entity has no number. */
-export function tyreReading(stateObj, minimum) {
-  const value = numberOf(stateObj);
-  if (value == null) return null;
+const KPA_PER = { kpa: 1, bar: 100, psi: 6.894757 };
+
+/** "bar", "psi", or "kpa" for a pressure unit, or "" for anything else. */
+export function pressureUnit(unit) {
+  const text = String(unit ?? "").trim().toLowerCase().replace(/\s+/g, "");
+  if (text === "bar") return "bar";
+  if (text === "psi" || text === "lbf/in²" || text === "lb/in2") return "psi";
+  if (text === "kpa") return "kpa";
+  return "";
+}
+
+const PRESSURE_LABELS = { bar: "bar", psi: "psi", kpa: "kPa" };
+
+/** Converts a pressure between bar, psi, and kPa. Anything else comes back unchanged. */
+export function convertPressure(value, from, to) {
+  const a = KPA_PER[pressureUnit(from)];
+  const b = KPA_PER[pressureUnit(to)];
+  return a && b ? (value * a) / b : value;
+}
+
+/**
+ * A tyre pressure, low when below the minimum. With a display unit, the pressure is converted into it
+ * and the minimum is read in that unit too. Null when the entity has no number.
+ */
+export function tyreReading(stateObj, minimum, displayUnit) {
+  const raw = numberOf(stateObj);
+  if (raw == null) return null;
+  const from = unitOf(stateObj);
+  const to = pressureUnit(displayUnit);
+  const converts = Boolean(to && pressureUnit(from));
+  const value = converts ? convertPressure(raw, from, to) : raw;
+  const unit = converts ? PRESSURE_LABELS[to] : from;
   const min = Number(minimum);
   return {
     value,
-    unit: unitOf(stateObj),
+    unit,
     low: minimum !== undefined && minimum !== null && minimum !== "" && Number.isFinite(min) && value < min,
   };
+}
+
+/** How many decimals suit a pressure: bar needs two, psi and kPa none or one. */
+export function pressureDigits(unit) {
+  return pressureUnit(unit) === "bar" ? 2 : pressureUnit(unit) === "psi" ? 1 : 0;
 }
 
 // --- Climate ----------------------------------------------------------------------------------------
@@ -227,6 +260,51 @@ export function manualDate(value) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return "";
   const date = new Date(`${text}T00:00:00`);
   return Number.isNaN(date.getTime()) ? "" : text;
+}
+
+// --- Extra entities and buttons -------------------------------------------------------------------
+
+/**
+ * A list entry as { entity, name, icon, ... }: entries may be written as a bare entity id, or as an
+ * object with an entity and options. Entries with neither an entity nor an action are dropped.
+ */
+export function listEntries(list) {
+  if (!Array.isArray(list)) return [];
+  return list
+    .map((entry) => (typeof entry === "string" ? { entity: entry } : entry && typeof entry === "object" ? { ...entry } : null))
+    .filter((entry) => entry && (String(entry.entity ?? "").trim() || entry.tap_action));
+}
+
+/** The name to show for an entity: the configured name, else its friendly name, else its id. */
+export function entityName(entry, stateObj) {
+  const name = String(entry?.name ?? "").trim();
+  if (name) return name;
+  const friendly = String(stateObj?.attributes?.friendly_name ?? "").trim();
+  if (friendly) return friendly;
+  return String(entry?.entity ?? "").trim();
+}
+
+/** Whether a switch-like entity is on, so its button can be lit. */
+export function isActive(stateObj) {
+  if (isMissing(stateObj)) return false;
+  const state = stateText(stateObj).toLowerCase();
+  return ["on", "open", "opening", "unlocked", "heat", "cool", "heat_cool", "auto", "playing", "home"].includes(state);
+}
+
+// --- Away from home ---------------------------------------------------------------------------------
+
+/** Whether the car is somewhere other than home, from the location entity. Null when unknown. */
+export function isAway(stateObj) {
+  const reading = locationReading(stateObj);
+  if (!reading) return null;
+  return !reading.home;
+}
+
+/** Minutes since an entity last changed, or null without a usable time. */
+export function minutesSince(stateObj, now = new Date()) {
+  const changed = new Date(stateObj?.last_changed ?? stateObj?.last_updated ?? NaN);
+  if (Number.isNaN(changed.getTime())) return null;
+  return Math.max(0, (now - changed) / 60000);
 }
 
 // --- Last update ------------------------------------------------------------------------------------

@@ -39,6 +39,12 @@ import {
   manualDate,
   climateReading,
   dueReading,
+  entityName,
+  isActive,
+  isAway,
+  listEntries,
+  minutesSince,
+  pressureDigits,
   errorReport,
   isMissing,
   lastReport,
@@ -74,10 +80,15 @@ function batteryIcon(level, charging) {
   return `${base}-${step}`;
 }
 
-function levelTone(percent) {
-  if (percent <= 15) return "low";
-  if (percent <= 30) return "medium";
+function levelTone(percent, low = 15, medium = 30) {
+  if (percent <= low) return "low";
+  if (percent <= medium) return "medium";
   return "high";
+}
+
+function setting(value, fallback) {
+  const number = Number(value);
+  return value !== undefined && value !== null && value !== "" && Number.isFinite(number) ? number : fallback;
 }
 
 function sourceUnit(setting, stateObj, displayUnit) {
@@ -194,9 +205,13 @@ class CarInfoCard extends LitElement {
   _entityIds() {
     if (this._entityIdsFor !== this._config) {
       this._entityIdsFor = this._config;
+      const listed = [...listEntries(this._config.extra_entities), ...listEntries(this._config.buttons)].map((entry) =>
+        cleanText(entry.entity)
+      );
       this._entityIdsCache = Object.entries(this._config)
         .filter(([key]) => key.endsWith("_entity"))
         .map(([, value]) => cleanText(value))
+        .concat(listed)
         .filter(Boolean)
         .flatMap((id) => [id, id.toLowerCase()]);
     }
@@ -207,6 +222,9 @@ class CarInfoCard extends LitElement {
     const config = this._config ?? {};
     let size = 7;
     if (config.error_entity) size += 1;
+    if (config.layout === "no_plan") size -= 4;
+    if (listEntries(config.buttons).length) size += 1;
+    size += Math.ceil(listEntries(config.extra_entities).length / 2);
     if (
       config.climate_entity ||
       config.location_entity ||
@@ -273,8 +291,8 @@ class CarInfoCard extends LitElement {
       ...definition,
       ...resolved,
       label,
-      open: resolved.configured && isOpen(resolved.stateObj),
-      unavailable: resolved.configured && isMissing(resolved.stateObj),
+      open: this._preview || (resolved.configured && isOpen(resolved.stateObj)),
+      unavailable: !this._preview && resolved.configured && isMissing(resolved.stateObj),
     };
   }
 
@@ -376,11 +394,14 @@ class CarInfoCard extends LitElement {
     `;
   }
 
-  _renderLevel({ label, reading, icon, aria, limit, details }) {
+  _renderLevel({ label, reading, icon, aria, limit, details, charging }) {
     if (!reading.configured) return nothing;
     const level = numberOf(reading.stateObj);
     const percent = level == null ? null : Math.min(100, Math.max(0, level));
-    const tone = percent == null ? "" : levelTone(percent);
+    const low = setting(this._config.low_level, 15);
+    const tone = percent == null ? "" : levelTone(percent, low, Math.max(low, setting(this._config.medium_level, 30)));
+    const animate = this._config.charging_animation !== false ? "animate" : "";
+    const fill = charging ? `charging ${animate}` : tone;
     const content = html`
       <ha-icon class=${tone} .icon=${icon}></ha-icon>
       <div class="battery-copy">
@@ -400,7 +421,7 @@ class CarInfoCard extends LitElement {
                 aria-valuenow=${percent}
                 aria-label=${aria}
               >
-                <div class="progress-fill ${tone}" style=${styleMap({ width: `${percent}%` })}></div>
+                <div class="progress-fill ${fill}" style=${styleMap({ width: `${percent}%` })}></div>
                 ${limit != null
                   ? html`<div class="limit-marker" style=${styleMap({ left: `${Math.min(100, Math.max(0, limit))}%` })}></div>`
                   : nothing}
@@ -472,9 +493,9 @@ class CarInfoCard extends LitElement {
     const low = [];
     const content = tyres.map((tyre) => {
       const [axle, side] = tyre.id.split("-");
-      const reading = tyreReading(tyre.stateObj, this._config.tyre_pressure_min);
+      const reading = tyreReading(tyre.stateObj, this._config.tyre_pressure_min, this._config.tyre_unit);
       if (reading?.low) low.push(tyre.id);
-      const text = reading ? formatMeasure(reading.value, this._locale, 1) : "–";
+      const text = reading ? formatMeasure(reading.value, this._locale, pressureDigits(reading.unit)) : "–";
       const label = `${this._t("tyre", { side: this._t(`side.${tyre.id}`) })}: ${reading ? `${text} ${reading.unit}` : this._displayValue(tyre.stateObj)}`;
       const position = { top: vehicle.wheels[axle] ?? (axle === "front" ? "20%" : "80%"), [side]: "0" };
       return html`
@@ -623,9 +644,84 @@ class CarInfoCard extends LitElement {
     `;
   }
 
+  /** A small icon for a list entry: its own icon, else the entity's icon from Home Assistant. */
+  _entryIcon(entry, stateObj, fallback) {
+    const icon = cleanText(entry.icon);
+    if (icon) return html`<ha-icon .icon=${icon}></ha-icon>`;
+    if (stateObj) return html`<ha-state-icon .hass=${this.hass} .stateObj=${stateObj}></ha-state-icon>`;
+    return fallback ? html`<ha-icon .icon=${fallback}></ha-icon>` : nothing;
+  }
+
+  _renderButtons() {
+    const entries = listEntries(this._config.buttons);
+    if (!entries.length) return nothing;
+    const buttons = entries.map((entry) => {
+      const resolved = this._resolve(entry.entity);
+      const name = entityName(entry, resolved.stateObj) || this._t("action");
+      const icon = this._entryIcon(entry, resolved.stateObj, "mdi:gesture-tap");
+      if (resolved.configured && !resolved.stateObj) {
+        const label = `${name}: ${this._t("not_found")}`;
+        return html`<div class="action unavailable" title=${label} aria-label=${label}>${icon}<span>${name}</span></div>`;
+      }
+      const tap = entry.tap_action ?? (resolved.configured ? { action: "toggle" } : { action: "none" });
+      const hold = entry.hold_action ?? (resolved.configured ? { action: "more-info" } : undefined);
+      // A button that has never been pressed reports "unknown", so only "unavailable" dims one.
+      const missing = resolved.configured && String(resolved.stateObj.state).toLowerCase() === "unavailable";
+      return this._actionButton(
+        `action ${isActive(resolved.stateObj) ? "active" : ""} ${missing ? "unavailable" : ""}`,
+        name,
+        resolved.entityId,
+        tap,
+        hold,
+        html`${icon}<span>${name}</span>`
+      );
+    });
+    return html`<div class="buttons">${buttons}</div>`;
+  }
+
+  _renderExtra(entry) {
+    const resolved = this._resolve(entry.entity);
+    if (!resolved.configured) return nothing;
+    const { stateObj } = resolved;
+    const name = entityName(entry, stateObj);
+    const number = numberOf(stateObj);
+    const unit = entry.unit ?? stateObj?.attributes?.unit_of_measurement ?? "";
+    const digits = Number.isInteger(entry.decimals) ? entry.decimals : 2;
+    let value;
+    if (number != null) value = formatNumber(number, this._locale, digits);
+    else if (stateObj && !isMissing(stateObj) && typeof this.hass.formatEntityState === "function") {
+      value = this.hass.formatEntityState(stateObj);
+    } else value = this._displayValue(stateObj);
+    const content = html`
+      <span class="label-row">${this._entryIcon(entry, stateObj, "")}<span class="label">${name}</span></span>
+      <div class="value-container">
+        <span class="value">${value}</span>
+        ${number != null && unit ? html`<span class="unit">${unit}</span>` : nothing}
+      </div>
+    `;
+    if (!stateObj) return html`<div class="info-box">${content}</div>`;
+    return this._actionButton(
+      "info-box",
+      `${name}: ${value}${number != null && unit ? ` ${unit}` : ""}`,
+      resolved.entityId,
+      entry.tap_action ?? { action: "more-info" },
+      entry.hold_action,
+      content
+    );
+  }
+
+  /** "Boot open (25 min)": how long something has been open, once it is a minute or more. */
+  _withDuration(text, panel) {
+    if (this._preview || this._config.show_open_duration === false) return text;
+    const minutes = minutesSince(panel.stateObj);
+    if (minutes == null || minutes < 1) return text;
+    return `${text} (${formatDuration(minutes, this._locale)})`;
+  }
+
   render() {
     if (!this.hass || !this._config) return html``;
     this._locale = localeOf(this.hass);
+    this._preview = this._config.preview_open === true;
     const t = (key, values) => this._t(key, values);
 
     const title = cleanText(this._config.title) || t("title_default");
@@ -650,17 +746,27 @@ class CarInfoCard extends LitElement {
     const vehicle = getVehicle(this._config.car_model);
     const tyres = this._renderTyres(vehicle);
 
-    const alerts = [
-      ...Object.values(doors).filter((door) => door.open).map((door) => t("door_open", { side: sideName(door.id) })),
-      ...Object.values(windows).filter((w) => w.open).map((w) => t("window_down", { side: sideName(w.id) })),
-      ...(boot.open ? [t("boot_open")] : []),
-      ...(bonnet.open ? [t("bonnet_open")] : []),
-      ...(sunroof.open ? [t("sunroof_open")] : []),
-      ...(headlights.open ? [t("headlights_on")] : []),
-      ...(flapOpen ? [t("charge_flap_open")] : []),
-      ...tyres.low.map((id) => t("tyre_low", { side: sideName(id) })),
-    ];
-    const summaryParts = [...alerts];
+    const openPanels = [
+      ...Object.values(doors).map((door) => [door, t("door_open", { side: sideName(door.id) })]),
+      ...Object.values(windows).map((w) => [w, t("window_down", { side: sideName(w.id) })]),
+      [boot, t("boot_open")],
+      [bonnet, t("bonnet_open")],
+      [sunroof, t("sunroof_open")],
+    ].filter(([panel]) => panel.open && panel.configured);
+    const location = this._resolve(this._config.location_entity);
+    const away = this._config.away_warning !== false && !this._preview && isAway(location.stateObj) === true;
+    const awayAlerts = [];
+    if (away && locked === "unlocked") awayAlerts.push(t("away_unlocked"));
+    if (away && openPanels.length) awayAlerts.push(t("away_open"));
+    const alerts = this._preview
+      ? []
+      : [
+          ...openPanels.map(([panel, text]) => this._withDuration(text, panel)),
+          ...(headlights.open ? [t("headlights_on")] : []),
+          ...(flapOpen ? [this._withDuration(t("charge_flap_open"), flap)] : []),
+          ...tyres.low.map((id) => t("tyre_low", { side: sideName(id) })),
+        ];
+    const summaryParts = [...awayAlerts, ...alerts];
     if (locked === "locked") summaryParts.push(t("locked"));
     if (locked === "unlocked") summaryParts.push(t("unlocked"));
     const plugLabel =
@@ -679,11 +785,17 @@ class CarInfoCard extends LitElement {
     const lockLabel = locked === "unlocked" ? t("unlocked") : locked === "locked" ? t("locked") : t("lock_unknown");
     const brake = this._resolve(this._config[PARKING_BRAKE_DEF.key]);
     const braked = brake.configured ? parkingBrakeStatus(brake.stateObj) : "";
+    const layout = ["auto", "no_plan"].includes(this._config.layout) ? this._config.layout : "stacked";
+    const extras = listEntries(this._config.extra_entities);
+    const alertText =
+      alerts.length || awayAlerts.length
+        ? html`${awayAlerts.map((text) => html`<span class="away">${text}</span>`)}${alerts.join(", ")}`
+        : t("plan_key");
     const brakeLabel = braked === "on" ? t("parking_brake_on") : braked === "off" ? t("parking_brake_off") : t("parking_brake_unknown");
 
     return html`
       <ha-card>
-        <div class="card-header">
+        <div class="card-header ${lock.configured && brake.configured && registration ? "busy" : ""}">
           <div class="header-title">
             <span>${title}</span>
           </div>
@@ -691,7 +803,7 @@ class CarInfoCard extends LitElement {
             ? html`<div class="header-status">
                 ${lock.configured
                   ? this._actionButton(
-                      `lock-badge ${locked || "unknown"}`,
+                      `lock-badge ${locked || "unknown"} ${away && locked === "unlocked" ? "away-alert" : ""}`,
                       lockLabel,
                       lock.entityId,
                       this._config.lock_tap_action ?? { action: "more-info" },
@@ -715,70 +827,86 @@ class CarInfoCard extends LitElement {
           ${registration ? this._renderPlate(registration) : nothing}
         </div>
         ${this._renderFault()}
-        <figure class="plan ${backgroundColor ? "has-bg" : ""}" style=${styleMap(backgroundColor ? { "--car-bg": backgroundColor } : {})}>
-          <div class="plan-canvas ${vehicle.id} ${cableConnected || flapOpen ? "has-plug" : ""} ${tyresShown ? "has-tyres" : ""}">
-            ${renderPlan(vehicle, {
-              doors,
-              windows,
-              boot,
-              bonnet,
-              sunroof,
-              headlights,
-              artHref: this._artReady === this._artKey ? this._artHref : "",
-              summary: t("top_view", { vehicle: vehicle.label, summary }),
-              onSelect: (entityId) => this._openMoreInfo(entityId),
-              t,
-            })}
-            ${tyres.content}
-            ${cableConnected
-              ? html`
-                  <button
-                    class="charge-plug ${chargingNow === false ? "not-charging" : "charging"}"
-                    style=${styleMap(this._plugPosition(vehicle, tyresShown))}
-                    type="button"
-                    aria-label=${plugLabel}
-                    title=${plugLabel}
-                    @click=${() => this._openMoreInfo(plugEntity)}
-                  >
-                    ${type2Icon()}
-                  </button>
-                `
-              : flapOpen
-                ? html`
-                    <button
-                      class="charge-plug flap-open"
-                      style=${styleMap(this._plugPosition(vehicle, tyresShown))}
-                      type="button"
-                      aria-label=${t("charge_flap_open")}
-                      title=${t("charge_flap_open")}
-                      @click=${() => this._openMoreInfo(flap.entityId)}
-                    >
-                      ${type2Icon()}
-                    </button>
-                  `
-                : nothing}
+        ${this._preview ? html`<div class="preview-banner">${t("preview_banner")}</div>` : nothing}
+        <div class="body layout-${layout}">
+          ${layout === "no_plan"
+            ? alerts.length || awayAlerts.length
+              ? html`<div class="plan-alert body-alert">${alertText}</div>`
+              : nothing
+            : html`
+              <figure class="plan ${backgroundColor ? "has-bg" : ""}" style=${styleMap(backgroundColor ? { "--car-bg": backgroundColor } : {})}>
+                <div class="plan-canvas ${vehicle.id} ${cableConnected || flapOpen ? "has-plug" : ""} ${tyresShown ? "has-tyres" : ""}">
+                  ${renderPlan(vehicle, {
+                    doors,
+                    windows,
+                    boot,
+                    bonnet,
+                    sunroof,
+                    headlights,
+                    artHref: this._artReady === this._artKey ? this._artHref : "",
+                    summary: t("top_view", { vehicle: vehicle.label, summary }),
+                    onSelect: (entityId) => this._openMoreInfo(entityId),
+                    t,
+                  })}
+                  ${tyres.content}
+                  ${cableConnected
+                    ? html`
+                        <button
+                          class="charge-plug ${chargingNow === false ? "not-charging" : `charging ${this._config.charging_animation !== false ? "animate" : ""}`}"
+                          style=${styleMap(this._plugPosition(vehicle, tyresShown))}
+                          type="button"
+                          aria-label=${plugLabel}
+                          title=${plugLabel}
+                          @click=${() => this._openMoreInfo(plugEntity)}
+                        >
+                          ${type2Icon()}
+                        </button>
+                      `
+                    : flapOpen
+                      ? html`
+                          <button
+                            class="charge-plug flap-open"
+                            style=${styleMap(this._plugPosition(vehicle, tyresShown))}
+                            type="button"
+                            aria-label=${t("charge_flap_open")}
+                            title=${t("charge_flap_open")}
+                            @click=${() => this._openMoreInfo(flap.entityId)}
+                          >
+                            ${type2Icon()}
+                          </button>
+                        `
+                      : nothing}
+                </div>
+                <figcaption class=${alerts.length || awayAlerts.length ? "plan-alert" : "plan-key"}>
+                  ${alertText}
+                </figcaption>
+              </figure>
+              `}
+          <div class="details">
+            ${this._renderChips()}
+            ${this._renderButtons()}
+            ${showsFuel(type)
+              ? this._renderLevel({ label: t("fuel"), reading: fuel, icon: "mdi:gas-station", aria: t("fuel_level") })
+              : nothing}
+            ${showsBattery(type)
+              ? this._renderLevel({
+                  label: t("battery"),
+                  reading: battery,
+                  icon: batteryIcon(numberOf(battery.stateObj), chargingNow === true),
+                  aria: t("battery_level"),
+                  limit: charge.limit,
+                  details: charge.details,
+                  charging: chargingNow === true,
+                })
+              : nothing}
+            ${hasDistance || extras.length
+              ? html`<div class="grid-container">
+                  ${this._renderDistance(t("mileage"), mileage)}${this._renderDistance(t("range"), range)}
+                  ${extras.map((entry) => this._renderExtra(entry))}
+                </div>`
+              : nothing}
           </div>
-          <figcaption class=${alerts.length ? "plan-alert" : "plan-key"}>
-            ${alerts.length ? alerts.join(", ") : t("plan_key")}
-          </figcaption>
-        </figure>
-        ${this._renderChips()}
-        ${showsFuel(type)
-          ? this._renderLevel({ label: t("fuel"), reading: fuel, icon: "mdi:gas-station", aria: t("fuel_level") })
-          : nothing}
-        ${showsBattery(type)
-          ? this._renderLevel({
-              label: t("battery"),
-              reading: battery,
-              icon: batteryIcon(numberOf(battery.stateObj), chargingNow === true),
-              aria: t("battery_level"),
-              limit: charge.limit,
-              details: charge.details,
-            })
-          : nothing}
-        ${hasDistance
-          ? html`<div class="grid-container">${this._renderDistance(t("mileage"), mileage)}${this._renderDistance(t("range"), range)}</div>`
-          : nothing}
+        </div>
         ${this._renderUpdated()}
       </ha-card>
     `;
