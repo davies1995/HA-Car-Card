@@ -42,6 +42,25 @@ def lerp(a, b, t):
     return a + (b - a) * t
 
 
+# Simplified line-art maker's badges, centred on 0,0 and about 20 to 30 px across.
+BADGES = {
+    "tesla": '<path d="M-11,-6 Q0,-11 11,-6"/><path d="M-7,-3 Q0,-5.5 7,-3 L1.3,-1.6 L0,10 L-1.3,-1.6 Z"/>',
+    "hyundai": '<ellipse rx="13" ry="7.5"/><path d="M-5.5,5 L-1.5,-5 M5.5,-5 L1.5,5 M-3.5,0.6 L3.5,-0.6" stroke-width="1.5"/>',
+    "kia": '<path d="M-15,6 L-12,-6 M-6,-6 L-12.6,0.4 L-9.4,6 M-3.5,6 L-0.5,-6 M2.5,6 L8,-6 L11,6"/>',
+    "skoda": '<circle r="10"/><path d="M-7,5 C-6,-1.5 -1.5,-4.5 5.5,-4 M2.2,-7.4 L6,-4 L2.2,-0.6 M-7,5 C-3.5,3.2 -0.5,1.6 2.2,-0.6" stroke-width="1.4"/><circle cx="-1" cy="-1" r="1" stroke-width="1"/>',
+    "vw": '<circle r="9.5"/><path d="M-3.4,-8.8 L0,-1.2 L3.4,-8.8 M-8,-4.2 L-3.2,7 L0,0.4 L3.2,7 L8,-4.2" stroke-width="1.4"/>',
+    "mg": '<path d="M-4.2,-10 L4.2,-10 L10,-4.2 L10,4.2 L4.2,10 L-4.2,10 L-10,4.2 L-10,-4.2 Z"/>'
+          '<path d="M-7,4 L-7,-4 L-4.5,0.8 L-2,-4 L-2,4 M6.6,-2.6 A3.6,4 0 1,0 6.8,2.4 L6.8,0.4 L4.4,0.4" stroke-width="1.3"/>',
+    "nissan": '<path d="M-8.8,-3 A9.5,9.5 0 0,1 8.8,-3 M-8.8,3 A9.5,9.5 0 0,0 8.8,3"/><rect x="-14" y="-3" width="28" height="6" rx="0.5"/>',
+    "polestar": '<path d="M-5,-0.5 L-0.8,-11 L3.4,-0.5 L-0.8,-4.5 Z M5,0.5 L0.8,11 L-3.4,0.5 L0.8,4.5 Z"/>',
+    "bmw": '<circle r="10"/><circle r="6.5" stroke-width="1.3"/>'
+           '<path d="M0,0 L0,-6.5 A6.5,6.5 0 0,0 -6.5,0 Z M0,0 L0,6.5 A6.5,6.5 0 0,0 6.5,0 Z" fill="#000" fill-opacity="0.45" stroke-width="1"/>',
+    "pony": '<path d="M-14,-7 L-10.5,-11.5 L-9.8,-14 L-8.2,-11.5 L-4,-4.5 L3,-3.5 L8,-4 L12,-7.5 L15,-7 L11.5,-3 L9,-1 L14,3 L13,4.5 L6,1.5 L-4,1.5 L-12,3.8 L-12.5,2.2 L-7,-0.5 L-7.5,-2.5 L-10,-6.5 L-13,-5 Z" fill="#000" stroke-width="1"/>',
+    "volvo": '<circle r="8.5"/><path d="M6,-6 L10.5,-10.5 M6.5,-10.5 L10.5,-10.5 L10.5,-6.5"/><path d="M-14,-6.5 L14,6.5" stroke-width="2.2"/>',
+    "renault": '<path d="M0,-11 L7,0 L0,11 L-7,0 Z M0,-5.5 L3.5,0 L0,5.5 L-3.5,0 Z" stroke-width="1.4"/>',
+}
+
+
 class Car:
     def __init__(self, p):
         self.p = p
@@ -50,6 +69,7 @@ class Car:
         self.height = int(round(self.bottom + 29))
         self.side = []  # (d, width) in the mirrored half
         self.centre = []  # drawn once
+        self.extra_svg = []
         self.spec = {}
 
     def F(self, f):
@@ -370,14 +390,26 @@ class Car:
         w = inner[-1] if len(inner) == 2 else inner[int(len(inner) * 0.8)]
         ce = self.cowl_end
         self.side.append((f"M{w[0]:.1f},{w[1]:.1f} C{w[0] + 4:.1f},{lerp(w[1], ce[1], 0.4):.1f} {ce[0] - 6:.1f},{lerp(w[1], ce[1], 0.75):.1f} {ce[0]:.1f},{ce[1]:.1f}", 2))
-        self.spec["bonnet"] = [[int(CX) - (6 if p.get("badge") else 0), round(lerp(top, self.cowl_top, 0.6))]]
+        point_y = lerp(top, self.cowl_top, 0.6)
+        brand = p.get("brand")
+        if brand:
+            # The maker's badge where the maker puts it: on the bonnet's leading edge, or on the nose panel
+            # in front of the bonnet. Either way clear of every other line.
+            if p.get("badge_at", "bonnet") == "nose":
+                y = (TOP + (nose_y - 8)) / 2 + 1
+                scale = 0.8
+            else:
+                y = top + 18
+                scale = 1
+                point_y = max(point_y, y + 22)
+            # Seen from above with the front at the top, a badge's top edge points back up the bonnet, so it
+            # reads upside down.
+            self.extra_svg.append(f'<g transform="translate({CX:g},{y:.1f}) rotate(180) scale({scale:g})" stroke-width="{1.6 / scale:.2f}">{BADGES[brand]}</g>')
+        self.spec["bonnet"] = [[int(CX), round(point_y)]]
         for crease in p.get("creases", []):
             x1, f1, x2, f2 = crease
             y1, y2 = max(self.F(f1), top + 8), min(self.F(f2), self.cowl_top - 8)
             self.side.append((f"M{x1},{y1:.1f} Q{(x1 + x2) / 2 - 4:.1f},{(y1 + y2) / 2:.1f} {x2},{y2:.1f}", 1.8))
-        if p.get("badge"):
-            y = lerp(top, self.cowl_top, 0.25)
-            self.centre.append((f"M{CX - 8},{y:.1f} a8,8 0 1,0 16,0 a8,8 0 1,0 -16,0", 2))
 
     def tail(self):
         """Tailgate shut line and bumper line, each starting at the body edge of its own row, and the boot outline."""
@@ -427,6 +459,8 @@ class Car:
         ]
         for d, w in self.centre:
             lines.append(f'    <path d="{d}" stroke-width="{w}"/>')
+        for element in self.extra_svg:
+            lines.append(f"    {element}")
         lines.append("  </g>")
         lines.append('  <g id="side" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">')
         for d, w in self.side:

@@ -4,11 +4,11 @@
     <!-- Body outline -->
     <path d="M200,28 C140,28 94,31 68,41 C46,50 35,70 33,102 C31,140 31,180 32,220 L31,600 C31,670 32,740 35,780 C38,808 54,822 86,826 C122,830 162,831 200,831 C238,831 278,830 314,826 C346,822 362,808 365,780 C368,740 369,670 369,600 L368,220 C369,180 369,140 367,102 C365,70 354,50 332,41 C306,31 260,28 200,28 Z"/>
 
-    <!-- Light bar across the nose and the VW badge -->
+    <!-- Light bar across the nose and the VW badge, upside down as seen from above -->
     <path d="M96,58 C140,48 260,48 304,58" stroke-width="2.5"/>
     <path d="M100,66 C144,57 256,57 300,66" stroke-width="2"/>
     <circle cx="200" cy="40" r="9" stroke-width="2.5"/>
-    <path d="M194,35 L198,45 L200,39 L202,45 L206,35" stroke-width="1.5"/>
+    <path d="M-3.4,-8.8 L0,-1.2 L3.4,-8.8 M-8,-4.2 L-3.2,7 L0,0.4 L3.2,7 L8,-4.2" transform="translate(200,40) rotate(180) scale(0.9)" stroke-width="1.6"/>
 
     <!-- Cowl -->
     <path d="M70,196 C130,176 270,176 330,196" stroke-width="2"/>
