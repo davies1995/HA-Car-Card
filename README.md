@@ -1,10 +1,14 @@
 # Car Info Card
 
 <p align="center">
-  <img src="icon.png" alt="Car Info Card icon" width="128" height="128">
+  <img src="https://raw.githubusercontent.com/davies1995/HA-Car-Card/main/icon.png" alt="Car Info Card icon" width="128" height="128">
 </p>
 
 A Home Assistant Lovelace card that shows a top-down plan of a vehicle. VW ID.3, Tesla Model 3, BMW 3 Series, and smart forfour use those line drawings, with doors, windows, the boot, and headlights highlighted in place. Windows turn red when they are down, and the boot is highlighted when it is open. The card also shows battery state of charge, mileage, and range, and can convert mileage and range between miles and kilometres.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/davies1995/HA-Car-Card/main/docs/screenshot.png" alt="The card in a light theme with a fault code, open doors and windows, tyre pressures, and charging, and in a dark theme in German" width="570">
+</p>
 
 Choose the plan in the card settings. The Model 3 charge port is on the left rear. The 3 Series charge port is on the front left. The forfour charge port is on the right rear.
 
