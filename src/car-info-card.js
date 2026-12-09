@@ -111,6 +111,44 @@ function resolveCssColor(value) {
   return cssColor(context.fillStyle);
 }
 
+// Extra room the plate must have before it sits beside the title, in pixels.
+const PLATE_FIT_MARGIN = 32;
+
+let measureCanvas;
+
+// The width a line of text needs, from its characters in its own font, never less than a cautious
+// per-character allowance, so it does not depend on how the browser has laid it out right now.
+function textNeeds(el) {
+  if (!el) return 0;
+  const text = el.textContent.trim();
+  if (!text) return 0;
+  const style = getComputedStyle(el);
+  const size = parseFloat(style.fontSize) || 16;
+  const spacing = parseFloat(style.letterSpacing) || 0;
+  const upper = style.textTransform === "uppercase" ? text.toUpperCase() : text;
+  let measured = 0;
+  try {
+    measureCanvas ??= document.createElement("canvas");
+    const ctx = measureCanvas.getContext("2d");
+    ctx.font = `${style.fontStyle} ${style.fontWeight} ${size}px ${style.fontFamily}`;
+    measured = ctx.measureText(upper).width;
+  } catch (err) {
+    measured = 0;
+  }
+  // Bold capitals and digits run to about 0.72 em; spaces count as full characters to stay cautious.
+  const allowance = upper.length * size * 0.72;
+  const padding = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+  return Math.ceil(Math.max(measured, allowance) + spacing * upper.length + padding);
+}
+
+// The full width of the plate: the coloured band, the registration and the border.
+function plateNeeds(plate) {
+  const band = plate.querySelector(".plate-band");
+  const style = getComputedStyle(plate);
+  const borders = (parseFloat(style.borderLeftWidth) || 0) + (parseFloat(style.borderRightWidth) || 0);
+  return Math.ceil((band?.getBoundingClientRect().width ?? 0) + textNeeds(plate.querySelector(".plate-text")) + borders);
+}
+
 class CarInfoCard extends LitElement {
   static get properties() {
     return {
@@ -185,6 +223,8 @@ class CarInfoCard extends LitElement {
     super.connectedCallback();
     // Keeps "Updated 5 minutes ago" and due dates current.
     this._clock = window.setInterval(() => this.requestUpdate(), 60000);
+    // Home Assistant detaches cards when you change view; watch the header again on return.
+    if (this.hasUpdated) this.updateComplete.then(() => this._watchHeader());
   }
 
   disconnectedCallback() {
@@ -282,38 +322,48 @@ class CarInfoCard extends LitElement {
     this._watchHeader();
   }
 
-  // The plate sits beside the title until it no longer fits in full, then drops under it. Measured,
-  // not a fixed breakpoint, because the room it needs depends on the registration, the plate style,
-  // the font and whether the padlock and parking brake share the row.
+  // The plate sits beside the title until it no longer fits in full, then drops under it. Worked out
+  // from the characters, not a fixed breakpoint, because the room it needs depends on the
+  // registration, the plate style, the title and whether the padlock and parking brake share the row.
   _watchHeader() {
     const header = this.renderRoot?.querySelector(".card-header");
-    if (!header || typeof ResizeObserver === "undefined") return;
-    const plateText = header.querySelector(".plate-text");
-    if (this._observed?.header !== header || this._observed?.plateText !== plateText) {
+    if (!header) return;
+    if (typeof ResizeObserver !== "undefined" && this._observed?.header !== header) {
       this._headerObserver ??= new ResizeObserver(() => this._fitPlate());
       this._headerObserver.disconnect();
       this._headerObserver.observe(header);
-      if (plateText) this._headerObserver.observe(plateText);
-      this._observed = { header, plateText };
+      this._observed = { header };
+      // Widths change once web fonts arrive.
+      document.fonts?.ready?.then(() => this._fitPlate());
     }
     this._fitPlate();
   }
 
   _fitPlate() {
-    const header = this._observed?.header;
+    const header = this.renderRoot?.querySelector(".card-header");
     const plate = header?.querySelector(".plate");
-    let stack = false;
-    if (plate && header.clientWidth) {
-      // Natural widths, so the answer is the same whichever way the header is laid out now.
-      const text = plate.querySelector(".plate-text");
-      const band = plate.querySelector(".plate-band");
-      const borders = plate.offsetWidth - plate.clientWidth;
-      const plateWidth = (band?.offsetWidth ?? 0) + (text?.scrollWidth ?? 0) + borders;
-      const status = header.querySelector(".header-status")?.offsetWidth ?? 0;
-      const gap = parseFloat(getComputedStyle(header).columnGap) || 0;
-      // The title and the plate share the room either side of the padlock equally.
-      stack = plateWidth * 2 + status + gap * 2 > header.clientWidth + 0.5;
+    const width = header?.clientWidth ?? 0;
+    if (!plate || !width) {
+      if (!plate && this._stackPlate) this._stackPlate = false;
+      return;
     }
+    const plateWidth = plateNeeds(plate);
+    const status = header.querySelector(".header-status");
+    // At least a full 40 px button for each icon, plus the 4 px between them.
+    const icons = status ? status.children.length : 0;
+    const statusWidth = Math.max(status?.getBoundingClientRect().width ?? 0, icons * 40 + Math.max(0, icons - 1) * 4);
+    const gap = parseFloat(getComputedStyle(header).columnGap) || 12;
+    const titleWidth = textNeeds(header.querySelector(".header-title span"));
+    // The title and the plate each get half of what is left beside the icons, so the wider of the
+    // two decides. The margin allows for fonts and rounding that differ between browsers.
+    const side = Math.max(plateWidth, titleWidth);
+    let fits = side * 2 + statusWidth + gap * 2 + PLATE_FIT_MARGIN <= width;
+    // A backstop: if the browser has had to cut the registration short anyway, remember that width
+    // and keep the plate underneath until the card is wider than it.
+    const text = plate.querySelector(".plate-text");
+    if (!this._stackPlate && text && text.scrollWidth > text.clientWidth + 1) this._clippedAt = width;
+    if (width <= (this._clippedAt ?? 0) + PLATE_FIT_MARGIN) fits = false;
+    const stack = !fits;
     if (stack !== Boolean(this._stackPlate)) this._stackPlate = stack;
   }
 
