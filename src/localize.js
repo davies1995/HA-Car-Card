@@ -62,7 +62,7 @@ const EN = {
   service: "Service",
   mot: "MOT",
   due_when: "{name} {when}",
-  due_on: "{name} {date}",
+  due_on: "{name} due {date}",
   due_now: "{name} due",
   overdue: "{name} overdue",
   distance_left: "{name} in {distance}",

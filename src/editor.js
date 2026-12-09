@@ -1,5 +1,6 @@
 import { LitElement, html, css } from "lit";
 import { cssColor } from "./color.js";
+import { dueSource } from "./readings.js";
 import {
   BONNET_DEF,
   BOOT_DEF,
@@ -118,13 +119,39 @@ function vehicleSection(transparent, plateStyle) {
   return section("Vehicle", fields);
 }
 
+const SOURCE_OPTIONS = [
+  { value: "entity", label: "From an entity" },
+  { value: "date", label: "A date I enter" },
+];
+
+function reminderFields(prefix, label, source, entityHelper) {
+  const fields = [
+    {
+      name: `${prefix}_source`,
+      label: `${label}: date from`,
+      selector: { select: { mode: "dropdown", options: SOURCE_OPTIONS } },
+    },
+  ];
+  if (source === "date") {
+    fields.push({
+      name: `${prefix}_date`,
+      label,
+      helper: "Pick the date it is due. Amber within 30 days, red once it has passed.",
+      selector: { date: {} },
+    });
+  } else {
+    fields.push(entityField(`${prefix}_entity`, label, entityHelper, null));
+  }
+  return fields;
+}
+
 function rangeHelper(type) {
   if (type === "ice") return "Estimated range from how much fuel is left.";
   if (type === "hybrid") return "Estimated range from the fuel and the battery.";
   return "Estimated range from the battery.";
 }
 
-function schemaFor(type, transparent, plateStyle, vehicle) {
+function schemaFor(type, transparent, plateStyle, vehicle, sources) {
   const openings = [
     entityField(BOOT_DEF.key, BOOT_DEF.label, "On or open highlights the boot."),
     entityField(
@@ -293,13 +320,13 @@ function schemaFor(type, transparent, plateStyle, vehicle) {
         "person",
         "sensor",
       ]),
-      entityField(
-        "service_entity",
+      ...reminderFields(
+        "service",
         "Service due",
-        "A date, a number of days, or a distance until the next service. Amber within 30 days or 1,000, red when overdue.",
-        null
+        sources.service,
+        "A date, a number of days, or a distance until the next service. Amber within 30 days or 1,000, red when overdue."
       ),
-      entityField("mot_entity", "MOT due", "The MOT expiry date or days remaining, shown the same way.", null),
+      ...reminderFields("mot", "MOT due", sources.mot, "The MOT expiry date or days remaining. Amber within 30 days, red when overdue."),
     ]),
     section("Last update", [
       {
@@ -356,6 +383,13 @@ export class CarInfoCardEditor extends LitElement {
     }
     // Showing the last update is the default, so only store it when turned off.
     if (newConfig.show_last_updated === true) delete newConfig.show_last_updated;
+    // Only store where a reminder's date comes from when the filled-in fields would not say so.
+    for (const prefix of ["service", "mot"]) {
+      const key = `${prefix}_source`;
+      const choice = newConfig[key];
+      delete newConfig[key];
+      if (choice && choice !== (dueSource(newConfig, prefix) ?? "entity")) newConfig[key] = choice;
+    }
 
     if (JSON.stringify(newConfig) === JSON.stringify(this._config)) return;
 
@@ -374,7 +408,13 @@ export class CarInfoCardEditor extends LitElement {
       return html``;
     }
 
-    const data = { vehicle_type: "ev", show_last_updated: true, ...this._config };
+    const data = {
+      vehicle_type: "ev",
+      show_last_updated: true,
+      service_source: dueSource(this._config, "service") ?? "entity",
+      mot_source: dueSource(this._config, "mot") ?? "entity",
+      ...this._config,
+    };
     const transparent =
       data.background_transparent === true ||
       (typeof data.background_color === "string" && ["transparent", "none"].includes(data.background_color.trim().toLowerCase()));
@@ -385,7 +425,10 @@ export class CarInfoCardEditor extends LitElement {
       <ha-form
         .hass=${this.hass}
         .data=${data}
-        .schema=${schemaFor(powertrain(data.vehicle_type), transparent, data.plate_style, getVehicle(data.car_model))}
+        .schema=${schemaFor(powertrain(data.vehicle_type), transparent, data.plate_style, getVehicle(data.car_model), {
+          service: data.service_source,
+          mot: data.mot_source,
+        })}
         .computeLabel=${this._computeLabel}
         .computeHelper=${this._computeHelper}
         @value-changed=${this._valueChanged}

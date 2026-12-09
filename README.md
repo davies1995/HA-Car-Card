@@ -114,7 +114,7 @@ lock_hold_action:
 climate_entity: climate.my_car
 location_entity: device_tracker.my_car
 service_entity: sensor.my_car_service_due
-mot_entity: sensor.my_car_mot_expiry
+mot_date: "2027-03-14"
 stale_hours: 6
 plate_style: eu
 plate_country: D
@@ -173,6 +173,9 @@ The charge connector is shown for an EV or hybrid while the cable entity is conn
 | `location_entity` | Device tracker or person. Shows Home, the zone, or Away. |
 | `service_entity` | Date, days, or distance until the next service, or a binary sensor that is on when due. Amber within 30 days or 1,000 distance units, red when overdue. |
 | `mot_entity` | The MOT expiry date or days left, shown the same way. |
+| `service_date` | The date the next service is due, as `YYYY-MM-DD`, instead of an entity. The editor has a date picker for it. |
+| `mot_date` | The MOT due date, as `YYYY-MM-DD`, instead of an entity. |
+| `service_source` | `entity` or `date`: which of the two to use. Only needed when both are set; otherwise the card uses whichever is filled in. Also `mot_source`. |
 | `battery_entity` | EV and hybrid only. Battery state of charge, usually a percentage. |
 | `mileage_entity` | Odometer. |
 | `mileage_unit` | `mi` or `km`, the unit that entity reports. |

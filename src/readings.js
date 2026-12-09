@@ -205,6 +205,30 @@ export function dueReading(stateObj, now = new Date(), soonDays = 30, soonDistan
   return { days: Math.round(days), level: level(days, soonDays) };
 }
 
+/**
+ * Where a reminder's date comes from: "entity", "date" (a date entered in the card), or null when
+ * neither is set. An explicit choice wins; otherwise whichever one is filled in, the entity first.
+ */
+export function dueSource(config, prefix) {
+  const choice = config?.[`${prefix}_source`];
+  if (choice === "entity" || choice === "date") return choice;
+  if (String(config?.[`${prefix}_entity`] ?? "").trim()) return "entity";
+  if (manualDate(config?.[`${prefix}_date`])) return "date";
+  return null;
+}
+
+/** A date entered in the card as YYYY-MM-DD (the date picker's format), or "" if it is not one. */
+export function manualDate(value) {
+  // Unquoted dates in YAML arrive as Date objects at midnight UTC.
+  const text =
+    value instanceof Date && !Number.isNaN(value.getTime())
+      ? value.toISOString().slice(0, 10)
+      : String(value ?? "").trim().slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return "";
+  const date = new Date(`${text}T00:00:00`);
+  return Number.isNaN(date.getTime()) ? "" : text;
+}
+
 // --- Last update ------------------------------------------------------------------------------------
 
 /**

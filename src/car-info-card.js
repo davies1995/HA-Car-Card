@@ -32,6 +32,8 @@ import { localeOf, formatDate, formatDuration, formatMeasure, formatNumber, form
 import { localize } from "./localize.js";
 import {
   chargeTime,
+  dueSource,
+  manualDate,
   climateReading,
   dueReading,
   errorReport,
@@ -202,7 +204,14 @@ class CarInfoCard extends LitElement {
     const config = this._config ?? {};
     let size = 7;
     if (config.error_entity) size += 1;
-    if (config.climate_entity || config.location_entity || config.service_entity || config.mot_entity) size += 1;
+    if (
+      config.climate_entity ||
+      config.location_entity ||
+      dueSource(config, "service") ||
+      dueSource(config, "mot")
+    ) {
+      size += 1;
+    }
     return size;
   }
 
@@ -536,11 +545,22 @@ class CarInfoCard extends LitElement {
       chips.push(this._infoChip(location, reading?.home ? "mdi:home" : "mdi:map-marker", text, ""));
     }
 
-    for (const [key, name, icon] of [
-      ["service_entity", this._t("service"), "mdi:wrench"],
-      ["mot_entity", this._t("mot"), "mdi:clipboard-check-outline"],
+    for (const [prefix, name, icon] of [
+      ["service", this._t("service"), "mdi:wrench"],
+      ["mot", this._t("mot"), "mdi:clipboard-check-outline"],
     ]) {
-      const resolved = this._resolve(this._config[key]);
+      const source = dueSource(this._config, prefix);
+      if (source === "date") {
+        const date = manualDate(this._config[`${prefix}_date`]);
+        if (!date) continue;
+        const reading = dueReading({ entity_id: "input_datetime.manual", state: date }, new Date());
+        if (!reading) continue;
+        const text = this._dueText(name, reading, null);
+        chips.push(html`<div class="chip ${reading.level}" title=${text}><ha-icon icon=${icon}></ha-icon><span>${text}</span></div>`);
+        continue;
+      }
+      if (source !== "entity") continue;
+      const resolved = this._resolve(this._config[`${prefix}_entity`]);
       if (!resolved.configured) continue;
       const reading = dueReading(resolved.stateObj, new Date());
       chips.push(this._infoChip(resolved, icon, this._dueText(name, reading, resolved.stateObj), reading?.level ?? ""));

@@ -4,6 +4,8 @@ import {
   chargeTime,
   climateReading,
   dueReading,
+  dueSource,
+  manualDate,
   errorReport,
   lastReport,
   locationReading,
@@ -131,4 +133,17 @@ test("last report: an explicit timestamp, else the latest change", () => {
     undefined,
   ]);
   assert.equal(latest.toISOString(), "2026-12-09T06:00:00.000Z");
+});
+
+test("reminders: a date entered in the card, or an entity", () => {
+  assert.equal(manualDate("2027-03-01"), "2027-03-01");
+  assert.equal(manualDate(new Date(Date.UTC(2027, 2, 1))), "2027-03-01");
+  assert.equal(manualDate("next March"), "");
+  assert.equal(manualDate(undefined), "");
+  assert.equal(dueSource({}, "mot"), null);
+  assert.equal(dueSource({ mot_date: "2027-03-01" }, "mot"), "date");
+  assert.equal(dueSource({ mot_entity: "sensor.mot" }, "mot"), "entity");
+  assert.equal(dueSource({ mot_entity: "sensor.mot", mot_date: "2027-03-01" }, "mot"), "entity");
+  assert.equal(dueSource({ mot_entity: "sensor.mot", mot_date: "2027-03-01", mot_source: "date" }, "mot"), "date");
+  assert.equal(dueSource({ service_source: "date" }, "service"), "date");
 });
